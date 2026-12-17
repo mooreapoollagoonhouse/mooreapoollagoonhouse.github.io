@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MPLH">
+<title>GestionMPLH mobile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="appli.css">
+</head>
+<body>
+<div id="verrou" class="verrou cache">
+  <img src="icone-192.png" alt="" width="72" height="72">
+  <h1>GestionMPLH</h1>
+  <p class="sous">Consultation des réservations</p>
+  <form id="fVerrou" autocomplete="off">
+    <input type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password" required>
+    <label class="case"><input type="checkbox" id="souvenir" checked> Se souvenir sur ce téléphone</label>
+    <button class="btn prim" id="btnOuvrir">Ouvrir</button>
+    <p id="vMsg" class="msg"></p>
+  </form>
+</div>
+<header id="haut" class="cache">
+  <div class="titre"><b id="hNom">GestionMPLH</b><small id="hMaj"></small></div>
+  <button class="ico" id="btnRafr" title="Actualiser" aria-label="Actualiser">⟳</button>
+  <button class="ico" id="btnVerr" title="Verrouiller" aria-label="Verrouiller">🔒</button>
+</header>
+<div id="vieux" class="vieux cache"></div>
+<main id="vue"><div class="chargement">Chargement…</div></main>
+<nav id="onglets" class="cache">
+  <a href="#accueil" data-v="accueil"><span>🏠</span>Accueil</a>
+  <a href="#resas" data-v="resas"><span>📋</span>Réservations</a>
+  <a href="#cal" data-v="cal"><span>📅</span>Calendrier</a>
+  <a href="#projet" data-v="projet"><span>＋</span>Demande</a>
+</nav>
+<div id="toast" class="toast cache"></div>
+<script src="appli.js"></script>
+</body>
+</html>
