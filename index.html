@@ -30,6 +30,10 @@ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-s
 a{color:var(--accent)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 .hero{position:relative;height:clamp(420px,60vh,700px);background:#5cc2c0 center 84%/cover no-repeat;color:#fff;overflow:hidden}
+.hero{isolation:isolate}.hero .flou,.hero .net{position:absolute;inset:0;z-index:-1;background-image:var(--hero);background-repeat:no-repeat}
+.hero .flou{inset:-40px;background-size:cover;background-position:center 84%;filter:blur(26px) brightness(.8)}
+@media (min-width:641px){.hero{background-image:none!important}}
+@media (max-width:640px){.hero .flou,.hero .net{display:none}}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 32%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
 .hero .entete{--sx:50%;--g:26px;position:absolute;top:22px;left:0;right:0;height:34px;font-weight:600;letter-spacing:.32em;font-size:clamp(.8rem,1.6vw,1.15rem);text-shadow:0 1px 8px rgba(0,0,0,.45);z-index:2}
 .hero .entete span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap}
@@ -153,7 +157,8 @@ footer a{color:#fff}
 </style>
 </head>
 <body>
-<header class="hero" id="hero" style="background-image:url('photos/01.jpg')">
+<header class="hero" id="hero" style="background-image:url('photos/01.jpg');--hero:url('photos/01.jpg')">
+  <div class="flou"></div><div class="net" id="heroNet"></div>
   <div class="langs"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
   <div class="entete"><span id="et0"></span><canvas id="cvTiare" width="68" height="68"></canvas><span id="et1"></span></div>
   <div class="medaillon" id="medaillon"><span class="a" id="mA"></span><span class="p" id="mP"></span><span class="n" id="mN"></span><span class="h" id="mH"></span></div>
@@ -207,7 +212,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=1.60"></script>
+<script src="visuel.js?v=1.64"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",
@@ -556,18 +561,33 @@ document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { L = b.
 
 let heroImg = null, heroSep;
 
+
+const DEZOOM = .8;
+function geomHero() {
+  const h = $('#hero'), W = h.clientWidth, H = h.clientHeight, nw = heroImg.naturalWidth, nh = heroImg.naturalHeight;
+  if (W > 640) {
+    const iw = Math.max(W * DEZOOM, H * nw / nh), r = iw / nw, ih = nh * r, ix = (W - iw) / 2, iy = (H - ih) * .84;
+    const n = $('#heroNet'); n.style.backgroundSize = iw + 'px ' + ih + 'px'; n.style.backgroundPosition = ix + 'px ' + iy + 'px';
+    
+    const g = Math.max(0, ix), m = 'linear-gradient(90deg,transparent ' + g + 'px,#000 ' + (g + 70) + 'px,#000 ' + (W - g - 70) + 'px,transparent ' + (W - g) + 'px)';
+    n.style.webkitMaskImage = m; n.style.maskImage = m;
+    return {r, ix, iy};
+  }
+  const r = Math.max(W / nw, H / nh), iw = nw * r, ih = nh * r;
+  const bp = getComputedStyle(h).backgroundPosition.split(' ').map(v => parseFloat(v) / 100);
+  return {r, ix: (W - iw) * (isNaN(bp[0]) ? .5 : bp[0]), iy: (H - ih) * (isNaN(bp[1]) ? .5 : bp[1])};
+}
+
 function sepX(y) {
   const h = $('#hero');
   if (!heroImg || !heroImg.naturalWidth || !window.W3 || !W3.detecterSeparation) return null;
   if (heroSep === undefined) heroSep = W3.detecterSeparation(heroImg);
   if (!heroSep) return null;
-  const W = h.clientWidth, H = h.clientHeight, r = Math.max(W / heroImg.naturalWidth, H / heroImg.naturalHeight);
-  const iw = heroImg.naturalWidth * r, ih = heroImg.naturalHeight * r;
-  const bp = getComputedStyle(h).backgroundPosition.split(' ').map(v => parseFloat(v) / 100);
-  const ix = (W - iw) * (isNaN(bp[0]) ? .5 : bp[0]), iy = (H - ih) * (isNaN(bp[1]) ? .5 : bp[1]);
+  const {r, ix, iy} = geomHero();
   return (heroSep.a * ((y - iy) / r) + heroSep.b) * r + ix;
 }
 function placerFleur() {
+  if (heroImg && heroImg.naturalWidth) geomHero();
   const h = $('#hero'), e = h.querySelector('.entete'), W = h.clientWidth, hr = h.getBoundingClientRect();
   
   const sx = sepX(e.offsetTop + e.offsetHeight / 2);
