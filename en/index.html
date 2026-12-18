@@ -76,9 +76,19 @@ a{color:var(--accent)}
 .legende{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;color:var(--texte2);font-size:.88rem;margin:4px 0 6px}
 .legende i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--ligne)}
 .aide{text-align:center;color:var(--texte2);font-size:.9rem;margin:0 0 10px}
-.mois-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 22px}
-@media (max-width:1020px){.mois-grille{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.mois-grille{grid-template-columns:1fr}}
+.cal-zone{position:relative}
+.mois-grille{--peek:64px;--gap:22px;--n:3;display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--peek);scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:4px 0 14px;scrollbar-width:thin;scrollbar-color:var(--ligne) transparent}
+.mois-grille::-webkit-scrollbar{height:8px}.mois-grille::-webkit-scrollbar-thumb{background:var(--ligne);border-radius:8px}
+.mois-grille>.mois{flex:0 0 calc((100% - 2 * var(--peek) - (var(--n) - 1) * var(--gap)) / var(--n));scroll-snap-align:start}
+@media (max-width:1020px){.mois-grille{--n:2;--peek:48px;--gap:16px}}
+@media (max-width:640px){.mois-grille{--n:1;--peek:34px;--gap:12px}}
+.cal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0 0 3px;transition:opacity .2s}
+.mois-grille.ag{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 var(--peek));mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 var(--peek))}
+.mois-grille.ad{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.35),#000 var(--peek));mask-image:linear-gradient(270deg,rgba(0,0,0,.35),#000 var(--peek))}
+.mois-grille.ag.ad{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 var(--peek),#000 calc(100% - var(--peek)),rgba(0,0,0,.35));mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 var(--peek),#000 calc(100% - var(--peek)),rgba(0,0,0,.35))}
+.cal-nav.g{left:-8px}.cal-nav.d{right:-8px}
+.cal-nav[hidden]{display:none}
+@media (max-width:640px){.cal-nav{width:38px;height:38px;font-size:1.4rem}}
 .mois{background:#fff;border-radius:16px;padding:12px 10px 10px;box-shadow:0 1px 4px rgba(58,49,40,.07)}
 .mois h3{margin:0 0 6px;text-align:center;font-family:var(--fk),sans-serif;font-weight:700;color:var(--accent);text-transform:capitalize;font-size:1.12rem}
 .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -94,7 +104,7 @@ a{color:var(--accent)}
 .j.pris{background:var(--ligne);color:#b3a795;cursor:not-allowed;font-weight:400}
 .j.pris.dep{cursor:pointer;background:#f4fbfa;color:var(--texte)}
 .j.passe{background:none;color:#cfc6b8;cursor:default;font-weight:400}
-.j.sel,.j.sel.vac,.j.sel.we{background:#fde3d4;color:var(--texte)}.j.sel small{color:var(--accent)}
+.j.sel,.j.sel.vac,.j.sel.we{background:var(--texte);color:#fff}.j.sel small{color:#fff}
 .j.bout,.j.bout.vac,.j.bout.we{background:var(--texte);color:#fff}.j.bout small{color:#fff}
 .opts{border:1px solid var(--ligne);border-radius:12px;padding:8px 12px;margin:0 0 12px}.opts h5{margin:2px 0 4px;font-size:.95rem}
 .opts label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer;font-size:.9rem;line-height:1.35}.opts input{margin-top:3px;accent-color:var(--med)}.opts label span{flex:1}.opts label b{white-space:nowrap;color:var(--med)}
@@ -135,6 +145,7 @@ h2{font-family:var(--ft),cursive;font-weight:400;font-size:2.2rem;margin:0 0 16p
 .lb button{position:absolute;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer;padding:16px}
 .lb .fer{top:6px;right:10px}.lb .pre{left:4px}.lb .sui{right:4px}
 .contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+@media (max-width:640px){.contact{display:grid;grid-template-columns:1fr 1fr;gap:10px}.contact .btn{width:100%;min-height:50px;white-space:nowrap;padding:12px 10px;font-size:min(1rem,3.9vw);gap:6px}.contact .mail,.contact .carte-lien{grid-column:1/-1}}
 footer{background:var(--texte);color:#d8cfc2;padding:26px 0;font-size:.9rem}
 footer a{color:#fff}
 .fond{position:fixed;inset:0;background:rgba(30,25,20,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
@@ -181,7 +192,7 @@ footer a{color:#fff}
   <p class="tarifs" id="tarifs"></p>
   <div class="legende"><span><i style="background:#f4fbfa"></i><span data-t="libre"></span></span><span><i style="background:var(--ligne)"></i><span data-t="pris"></span></span><span><i style="background:#2b7bbf;border-color:#2b7bbf"></i><span data-t="vac"></span></span><span><i style="background:#f28c5b;border-color:#f28c5b"></i><span data-t="we"></span></span><span><i style="background:var(--texte);border-color:var(--texte)"></i><span data-t="votreSejour"></span></span></div>
   <p class="aide" data-t="aideCal"></p>
-  <div class="mois-grille" id="cal"></div>
+  <div class="cal-zone"><button class="cal-nav g" id="calG" aria-label="&lsaquo;" hidden>&lsaquo;</button><div class="mois-grille" id="cal"></div><button class="cal-nav d" id="calD" aria-label="&rsaquo;">&rsaquo;</button></div>
   <button class="btn clair plus" id="plus"></button>
 </div></section>
 
@@ -220,11 +231,11 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=2.03"></script>
+<script src="visuel.js?v=2.08"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
-  aideCal:"Touchez votre date d'arrivée, puis votre date de départ.",
+  aideCal:"Sélectionnez votre séjour directement dans le calendrier.",
   contactTxt:"Une question ? Écrivez-nous ou appelez-nous : nous répondons rapidement.",
   maj:"Disponibilités mises à jour le",ical:"Calendrier des disponibilités (iCal)",dispo1:"Disponibilités",jourDep:"départ",dispoDu:"du %a au %b",
   plus:"Voir les 6 mois suivants",moins:"Revenir aux 6 premiers mois",
@@ -254,7 +265,7 @@ const T = {
   sujet:"Demande de réservation",corps:"Bonjour,\n\nNous souhaiterions réserver du %a au %d (%n nuits) pour %v personnes.\nMontant indiqué sur le site : %t (ménage compris).\n\n%x\n",
   wa:"WhatsApp",mois:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],jours:["lu","ma","me","je","ve","sa","di"]},
  en:{libre:"Available: price / night",pris:"Booked",vac:"School holidays",we:"Weekend / public holiday",votreSejour:"Your stay",laMaison:"The house",photos:"Photos",contact:"Contact",altPhoto:"%m, holiday home with pool in Moorea: photo %n",maps:"Find us on Google Maps",avis:"⭐ Review us on Google",
-  aideCal:"Tap your arrival date, then your departure date.",
+  aideCal:"Select your stay directly in the calendar.",
   contactTxt:"Any question? Write or call us: we reply quickly.",
   maj:"Availability updated on",ical:"Availability calendar (iCal)",dispo1:"Availability",jourDep:"check-out",dispoDu:"from %a to %b",
   plus:"See the next 6 months",moins:"Back to the first 6 months",
@@ -308,7 +319,6 @@ const AUJ = (() => { try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'P
 const DEBUT = AUJ > SITE.debut ? AUJ : SITE.debut;
 const libre = s => s >= DEBUT && s < SITE.fin && (SITE.nuits[s] || 0) > 0;
 let arr = null, dep = null, six = 0;
-const MOIS_VUS = 12; 
 
 
 (() => { const r = document.documentElement.style; ['bg','texte','texte2','accent','med','medTexte','ligne','pied','piedTexte'].forEach(k => { if (CH[k]) r.setProperty('--' + k, CH[k]); });
@@ -362,10 +372,10 @@ function textes() {
     .map(([x, s, o]) => '<div class="info"><b>' + esc(x) + '</b><span>' + esc(s) + '</span>' + (o ? '<small class="opt">' + esc(o) + '</small>' : '') + '</div>').join('');
   $('#maj').textContent = dLong(SITE.maj);
   const c = [];
-  if (SITE.email) c.push('<a class="btn" href="mailto:' + esc(SITE.email) + '">✉️ ' + esc(SITE.email) + '</a>');
+  if (SITE.email) c.push('<a class="btn mail" href="mailto:' + esc(SITE.email) + '">✉️ ' + esc(SITE.email) + '</a>');
   if (SITE.wa) c.push('<a class="btn vert" href="https://wa.me/' + esc(SITE.wa) + '" target="_blank" rel="noopener">💬 ' + t('wa') + '</a>');
   if (SITE.tel) c.push('<a class="btn clair" href="tel:+' + esc(SITE.wa) + '">📞 ' + esc(SITE.tel) + '</a>');
-  if (SITE.maps) c.push('<a class="btn clair" href="' + esc(SITE.maps) + '" target="_blank" rel="noopener">📍 ' + esc(t('maps')) + '</a>');
+  if (SITE.maps) c.push('<a class="btn clair carte-lien" href="' + esc(SITE.maps) + '" target="_blank" rel="noopener">📍 ' + esc(t('maps')) + '</a>');
   $('#contacts').innerHTML = c.join('');
   $('#reserver').textContent = t('reserver');
   calendrier();
@@ -462,7 +472,7 @@ function evtCase(s) {
 function calendrier() {
   const d0 = parse(DEBUT), fin = parse(SITE.fin);
   const nbMois = (fin.getFullYear() - d0.getFullYear()) * 12 + fin.getMonth() - d0.getMonth() + (fin.getDate() > 1 ? 1 : 0);
-  const dm = 0, jusqua = Math.min(nbMois, MOIS_VUS);
+  const dm = 0, jusqua = nbMois; 
   let h = '';
   for (let m = dm; m < jusqua; m++) {
     const p = new Date(d0.getFullYear(), d0.getMonth() + m, 1);
@@ -485,13 +495,28 @@ function calendrier() {
     }
     h += '</div></div>';
   }
+  const sx = $('#cal').scrollLeft;
   $('#cal').innerHTML = h;
+  $('#cal').style.scrollBehavior = 'auto'; $('#cal').scrollLeft = sx; $('#cal').style.scrollBehavior = '';
+  navCal();
   const da = dm ? new Date(d0.getFullYear(), d0.getMonth() + dm, 1) : d0, db = new Date(d0.getFullYear(), d0.getMonth() + jusqua, 0);
   const fx = d => d.getDate() + ' ' + T[L].mois[d.getMonth()] + ' ' + d.getFullYear();
   $('#ruban').innerHTML = '<span>' + esc(t('dispo1').toUpperCase()) + '</span> <span>' + esc(t('dispoDu', {a: fx(da), b: fx(db)}).toUpperCase()) + '</span>';
   $('#plus').style.display = 'none';
   $('#plus').textContent = six ? t('moins') : t('plus');
   resume();
+}
+
+
+function navCal() {
+  const c = $('#cal'), max = c.scrollWidth - c.clientWidth;
+  const g = c.scrollLeft > 4, d = c.scrollLeft < max - 4;
+  $('#calG').hidden = !g; $('#calD').hidden = !d;
+  c.classList.toggle('ag', g); c.classList.toggle('ad', d); 
+}
+function pasCal(sens) {
+  const c = $('#cal'), m = c.querySelector('.mois'); if (!m) return;
+  c.scrollBy({left: sens * (m.offsetWidth + parseFloat(getComputedStyle(c).columnGap || 22)), behavior: 'smooth'});
 }
 
 function resume() {
@@ -592,6 +617,8 @@ function merci(d, s) {
   arr = dep = null; calendrier();
 }
 
+$('#calG').onclick = () => pasCal(-1); $('#calD').onclick = () => pasCal(1);
+$('#cal').addEventListener('scroll', navCal, {passive: true}); window.addEventListener('resize', navCal);
 $('#cal').onclick = e => { const c = e.target.closest('[data-d]'); if (c && !c.classList.contains('passe')) clic(c.dataset.d); };
 $('#plus').onclick = () => { six = six ? 0 : 1; calendrier(); $('#dispo').scrollIntoView({behavior: 'smooth'}); };
 $('#reserver').onclick = ouvrirResa;
