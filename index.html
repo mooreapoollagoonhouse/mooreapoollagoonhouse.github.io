@@ -219,7 +219,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=1.91"></script>
+<script src="visuel.js?v=1.92"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
@@ -436,14 +436,20 @@ function blocOptions() {
 let EVTA = null;
 function evtCase(s) {
   if (!EVTA) { EVTA = {}; (SITE.evts || []).forEach(e => { const n = Math.round((parse(e.fin) - parse(e.deb)) / 864e5) + 1;
-    let a = ajJ(e.deb, Math.max(0, Math.floor((n - 1) / 2))); if (parse(a).getDay() === 0) a = ajJ(a, -1); 
-    if (parse(a).getDate() === new Date(parse(a).getFullYear(), parse(a).getMonth() + 1, 0).getDate()) a = ajJ(a, -1); 
-    EVTA[a] = e; }); }
+    
+    let ven = null; for (let k = 0; k < n; k++) { const x = ajJ(e.deb, k); if (parse(x).getDay() === 5 && k + 2 < n + 1) { ven = x; break; } }
+    const sp = n >= 3 && ven ? 3 : 2;
+    let a = sp === 3 ? ven : ajJ(e.deb, Math.max(0, Math.floor((n - 1) / 2)));
+    const finMois = x => new Date(parse(x).getFullYear(), parse(x).getMonth() + 1, 0).getDate();
+    for (let g = 0; g < 3; g++) { 
+      const wd = (parse(a).getDay() + 6) % 7; 
+      if (wd + sp > 7 || parse(a).getDate() + sp - 1 > finMois(a)) a = ajJ(a, -1); }
+    EVTA[a] = Object.assign({sp}, e); }); }
   const e = EVTA[s]; if (!e || s < DEBUT || s >= SITE.fin) return '';
-  const tt = esc(e.lib);
-  if (e.logo) return '<span class="evt" title="' + tt + '"><img src="' + esc(e.logo) + '" alt="' + tt + '"></span>';
+  const tt = esc(e.lib), st = e.sp === 3 ? ' style="width:calc(300% + 6px)"' : '';
+  if (e.logo) return '<span class="evt"' + st + ' title="' + tt + '"><img src="' + esc(e.logo) + '" alt="' + tt + '"></span>';
   const pc = (window.W3 && W3.pictoEvenement) ? W3.pictoEvenement(e.lib) : '★';
-  return '<span class="evt" title="' + tt + '">' + pc + ' <b style="font-size:.62rem;color:#3a3128;margin-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%">' + tt + '</b></span>';
+  return '<span class="evt"' + st + ' title="' + tt + '">' + pc + ' <b style="font-size:.62rem;color:#3a3128;margin-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%">' + tt + '</b></span>';
 }
 
 function calendrier() {
