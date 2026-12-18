@@ -307,7 +307,7 @@ function dessiner(ctx, W, H, img, o) {
     ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = '#000'; [[rx, rx + 14], [rx + rw, rx + rw - 14]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a, ry + rhh); ctx.lineTo(b, ry + rhh + dec); ctx.lineTo(b, ry + rhh); ctx.closePath(); ctx.fill(); }); ctx.restore();
     ctx.fillStyle = o.accent; ctx.fillRect(rx, ry, rw, rhh);
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, ry + 35, rw - 20); ls(ctx, 0);
-    y += 56; ls(ctx, 2); ctx.font = '600 27px ' + SANS; ctx.fillStyle = o.texte2; ctx.fillText(chT('tarifs', 'TARIFS EN DIRECT PAR NUIT, HORS MÉNAGE'), W / 2, y); ls(ctx, 0);
+    y += 56; ls(ctx, 2); ctx.font = '600 27px ' + SANS; ctx.fillStyle = o.texte2; ctx.fillText(W3.sansPrix ? 'RÉSERVEZ EN DIRECT SUR NOTRE SITE' : chT('tarifs', 'TARIFS EN DIRECT PAR NUIT, HORS MÉNAGE'), W / 2, y); ls(ctx, 0);
   }
   const COLS = { we: '#f5a524', vac: '#2b7bbf', fer: '#ee7a5e' };
   const EMOJI = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
@@ -330,7 +330,7 @@ function dessiner(ctx, W, H, img, o) {
   const larg = () => { ctx.font = '500 ' + fp + 'px ' + SANS; wl = 0; let wr = 0; wa = ctx.measureText('→').width;
     RR.forEach(r => { const m = morceaux(r); wl = Math.max(wl, ctx.measureText(m[0]).width); if (m[1]) wr = Math.max(wr, ctx.measureText(m[1]).width); });
     mw = wr ? wl + 16 + wa + 16 + wr : wl; };
-  ctx.font = '700 ' + (f + 1) + 'px ' + SANS; const wPx = Math.max(...RR.map(r => ctx.measureText(prix(r.min)).width), 0);
+  ctx.font = '700 ' + (f + 1) + 'px ' + SANS; const wPx = W3.sansPrix ? 0 : Math.max(...RR.map(r => ctx.measureText(prix(r.min)).width), 0);
   ctx.font = '400 22px ' + SANS; const wN = ctx.measureText('(18 nuits)').width;
   const wEv = RR.some(r => evenementPeriode(r)) ? 136 : 0;
   for (larg(); fp > 20 && x1 + 112 + mw + 22 + wN + wEv + 24 + wPx > x2; fp--) larg();
@@ -347,17 +347,19 @@ function dessiner(ctx, W, H, img, o) {
       const ev = evenementPeriode(r); if (ev) { const lg = logoEvenement(ev);
         if (lg) { const hL = Math.min(34, rh - 14), wL = Math.min(110, hL * lg.naturalWidth / lg.naturalHeight), hR = wL * lg.naturalHeight / lg.naturalWidth; ctx.drawImage(lg, xn + wN + 10, yy - f * 0.36 - hR / 2, wL, hR); }
         else { ctx.font = '26px ' + EMOJI; ctx.fillText(pictoEvenement(ev), xn + wN + 10, yy); } } }
-    ctx.textAlign = 'right'; ctx.font = '700 ' + (f + 1) + 'px ' + SANS; ctx.fillStyle = r.min === mini ? o.med : o.accent; ctx.fillText(prix(r.min), x2, yy);
+    if (!W3.sansPrix) { ctx.textAlign = 'right'; ctx.font = '700 ' + (f + 1) + 'px ' + SANS; ctx.fillStyle = r.min === mini ? o.med : o.accent; ctx.fillText(prix(r.min), x2, yy); }
   });
   // ligne ménage / autres dates : pastille bien visible
   {
-    ctx.textAlign = 'left'; const t1 = 'Ménage : ' + prix(P.fraisMenage || 14500) + ' par séjour', t2 = 'Autres dates sur demande', sep = '    ·    ';
-    const F1 = '600 27px ' + SANS, F2 = '400 27px ' + SANS;
-    ctx.font = F1; const a1 = ctx.measureText(t1).width; ctx.font = F2; const a3 = ctx.measureText(t2).width; ctx.font = F2; const a2 = ctx.measureText(sep).width;
+    // visuel du mailing (sans prix) : lien du site de réservation à la place du ménage
+    const sp = !!W3.sansPrix, lien = sp && W3.lien;
+    ctx.textAlign = 'left'; const t1 = sp ? 'Réservez en direct' : 'Ménage : ' + prix(P.fraisMenage || 14500) + ' par séjour', t2 = lien ? W3.lien : 'Autres dates sur demande', sep = '    ·    ';
+    const F1 = '600 27px ' + SANS, F2 = (lien ? '700' : '400') + ' 27px ' + SANS;
+    ctx.font = F1; const a1 = ctx.measureText(t1).width; ctx.font = F2; const a3 = ctx.measureText(t2).width; ctx.font = '400 27px ' + SANS; const a2 = ctx.measureText(sep).width;
     const pw = a1 + a2 + a3 + 56, ph = 52, px = (W - pw) / 2, py = H - 22 - ph;
     ctx.save(); ctx.globalAlpha = .08; ctx.fillStyle = o.accent; roundRect(ctx, px, py, pw, ph, 26); ctx.fill(); ctx.restore();
     let x = px + 28; const yb = py + 35; ctx.fillStyle = o.texte; ctx.font = F1; ctx.fillText(t1, x, yb); x += a1;
-    ctx.fillStyle = o.accent; ctx.font = F2; ctx.fillText(sep, x, yb); x += a2; ctx.fillStyle = o.texte; ctx.font = F2; ctx.fillText(t2, x, yb);
+    ctx.fillStyle = o.accent; ctx.font = '400 27px ' + SANS; ctx.fillText(sep, x, yb); x += a2; ctx.fillStyle = lien ? o.accent : o.texte; ctx.font = F2; ctx.fillText(t2, x, yb);
     ctx.textAlign = 'center';
   }
 
