@@ -204,13 +204,74 @@ function feriesPF(a) {
   const P = new Date(a, mo - 1, jo), dec = x => { const z = new Date(P); z.setDate(z.getDate() + x); return isoJ(z); }, j = (m2, d2) => a + '-' + String(m2).padStart(2, '0') + '-' + String(d2).padStart(2, '0');
   return [j(1, 1), j(3, 5), dec(-2), dec(1), j(5, 1), j(5, 8), dec(39), dec(50), j(7, 14), j(8, 15), j(11, 1), j(11, 11), j(11, 20), j(12, 25)];
 }
+// Calendriers des visuels : nuits libres colorées (nuit libre, vacances
+// scolaires, week-end vendredi/samedi ou veille de jour férié regroupés), nuits
+// prises en gris clair. Visuel Facebook : 3 mois sur une ligne, avec le prix de
+// chaque nuit libre (en milliers de XPF). Visuel mailing : 6 mois (3 × 2), sans prix.
+const COUL_CAL = { libre: '#0f8b8d', vac: '#2b7bbf', we: '#f28c5b' };
+const kXPF = v => (Math.round(v / 100) / 10).toString().replace('.', ',');
+function calendriersVisuel(ctx, W, H, yT, yB, o, nbMois, avecPrix) {
+  const PX = {}; ((S.res.prix || {}).calendrier || []).forEach(n => PX[n.date] = n);
+  const iso = d => isoJ(d), lendemain = s => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + 1); return iso(d); };
+  const auj = iso(new Date());
+  const libre = s => s >= auj && PX[s] && !PX[s].reservee && !PX[s].bloque && PX[s].direct > 0;
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); d0.setDate(1);
+  const fer = new Set(); [d0.getFullYear(), d0.getFullYear() + 1].forEach(a => feriesPF(a).forEach(x => fer.add(x)));
+  // week-end / férié prioritaire sur vacances
+  const type = s => { const wd = new Date(s + 'T00:00:00').getDay(); if (wd === 5 || wd === 6 || fer.has(lendemain(s))) return 'we'; if ((PX[s] || {}).vacances) return 'vac'; return 'libre'; };
+  const cols = 3, lignes = Math.ceil(nbMois / cols), marge = avecPrix ? 28 : 40, gx = avecPrix ? 18 : 26, gy = 12, mw = (W - 2 * marge - (cols - 1) * gx) / cols, cw = mw / 7;
+  const mh = (yB - yT - (lignes - 1) * gy) / lignes, hT = avecPrix ? 36 : 30, hJ = avecPrix ? 26 : 22, ch = (mh - hT - hJ) / 6;
+  const MOISL = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  for (let k = 0; k < nbMois; k++) {
+    const m = new Date(d0); m.setMonth(m.getMonth() + k);
+    const x0 = marge + (k % cols) * (mw + gx), y0 = yT + Math.floor(k / cols) * (mh + gy);
+    ctx.textAlign = 'center'; ctx.fillStyle = o.texte; ctx.font = '700 ' + (avecPrix ? 26 : 23) + 'px ' + SANS; ls(ctx, 1);
+    ctx.fillText(MOISL[m.getMonth()].toUpperCase() + ' ' + m.getFullYear(), x0 + mw / 2, y0 + (avecPrix ? 26 : 22)); ls(ctx, 0);
+    ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((j, i) => { ctx.fillStyle = o.texte2; ctx.font = '600 ' + (avecPrix ? 17 : 15) + 'px ' + SANS; ctx.fillText(j, x0 + i * cw + cw / 2, y0 + hT + (avecPrix ? 18 : 15)); });
+    const dec = (m.getDay() + 6) % 7, nj = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    for (let j = 1; j <= nj; j++) {
+      const p = dec + j - 1, c = p % 7, l = Math.floor(p / 7);
+      const cx = x0 + c * cw, cy = y0 + hT + hJ + l * ch, s = iso(new Date(m.getFullYear(), m.getMonth(), j));
+      const L = libre(s), passe = s < auj;
+      if (L) { ctx.fillStyle = COUL_CAL[type(s)]; roundRect(ctx, cx + 2, cy + 2, cw - 4, ch - 4, 7); ctx.fill(); }
+      ctx.textAlign = 'center';
+      if (L && avecPrix) {
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 14px ' + SANS; ctx.fillText(String(j), cx + cw / 2, cy + ch * .40);
+        ctx.fillStyle = '#fff'; const tp = kXPF(PX[s].direct); let fz = 19; do { ctx.font = '800 ' + fz + 'px ' + SANS; } while (ctx.measureText(tp).width > cw - 8 && --fz > 11); ctx.fillText(tp, cx + cw / 2, cy + ch * .40 + 21);
+      } else {
+        ctx.font = (L ? '700 ' : '400 ') + '17px ' + SANS;
+        ctx.fillStyle = L ? '#fff' : (passe ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.3)');
+        ctx.fillText(String(j), cx + cw / 2, cy + ch / 2 + 6);
+      }
+    }
+  }
+}
+// tache façon graffiti (bombe de peinture) derrière l'encart kayak : contour
+// irrégulier et bords adoucis, orange des pastilles en transparence, quelques
+// gouttelettes autour. Forme fixe (pas d'aléatoire) : même rendu à chaque dessin.
+function tacheGraffiti(ctx, x, y, w, h) {
+  const cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2 + 10;
+  const bord = a => 1 + .07 * Math.sin(3 * a + .6) + .05 * Math.sin(5 * a + 2.1) + .04 * Math.sin(9 * a + .3) + .025 * Math.sin(14 * a + 1.7);
+  ctx.save();
+  ctx.shadowColor = 'rgba(242,140,91,.3)'; ctx.shadowBlur = 14;
+  const g = ctx.createRadialGradient(cx - w * .12, cy - h * .1, 10, cx, cy, Math.max(rx, ry));
+  g.addColorStop(0, 'rgba(242,140,91,.36)'); g.addColorStop(.7, 'rgba(242,140,91,.22)'); g.addColorStop(1, 'rgba(242,140,91,.07)');
+  ctx.fillStyle = g; ctx.beginPath();
+  for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = bord(a); const px = cx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.closePath(); ctx.fill();
+  // gouttelettes
+  ctx.shadowBlur = 4; ctx.fillStyle = 'rgba(242,140,91,.3)';
+  [[-.98, -.55, 7], [-1.06, .1, 4], [1.02, .62, 6], [1.09, .2, 3.5], [.62, 1.18, 5], [-.4, -1.2, 4], [.2, -1.17, 3]].forEach(([u, v, r]) => { ctx.beginPath(); ctx.arc(cx + u * rx, cy + v * ry, r, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+let DESC_PHOTO = 51; // photo descendue : le bord de la piscine touche le bandeau vert
 function dessiner(ctx, W, H, img, o) {
   P = S.donnees.parametres || {};
   ctx.clearRect(0, 0, W, H); ls(ctx, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.filter = 'none';
   ctx.fillStyle = o.bg; ctx.fillRect(0, 0, W, H);
-  const HP = 604, filtre = img && _comRetouche ? filtreAuto(img) : 'none';
+  const HP = W3.calendrier ? 506 : 604, filtre = img && _comRetouche ? filtreAuto(img) : 'none';
   let ix = 0, iy = 0, iw = W, ih = HP;
-  if (img) { const r = Math.max(W / img.naturalWidth, HP / img.naturalHeight); iw = img.naturalWidth * r; ih = img.naturalHeight * r; ix = (W - iw) / 2; iy = (HP - ih) / 2; }
+  if (img) { const r = Math.max(W / img.naturalWidth, HP / img.naturalHeight); iw = img.naturalWidth * r; ih = img.naturalHeight * r; ix = (W - iw) / 2; iy = W3.calendrier ? Math.min(0, (HP - ih) * .78 + DESC_PHOTO) : (HP - ih) * .5; } // photo remontée : piscine visible
   ctx.save(); vague(ctx, W, HP); ctx.clip();
   if (img) { ctx.filter = filtre; ctx.drawImage(img, ix, iy, iw, ih); ctx.filter = 'none'; } else { ctx.fillStyle = '#5cc2c0'; ctx.fillRect(0, 0, W, HP); }
   let g = ctx.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, 'rgba(0,0,0,.38)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
@@ -259,16 +320,15 @@ function dessiner(ctx, W, H, img, o) {
     const fnt = (w, t) => w + ' ' + Math.round(t * kp) + 'px ' + K;
     let tot = 0; p2.forEach(([t, w, z]) => { ctx.font = fnt(w, z); tot += ctx.measureText(t).width; });
     ctx.font = fnt(o.kb || 700, 34); const w1 = ctx.measureText(l1).width + 100;
-    const bw = Math.max(w1, tot) + 60, bh = 124, bx = W - bw - 40, by = 214 - 114;
-    ctx.save(); roundRect(ctx, bx, by, bw, bh, 26); ctx.clip();
-    if (img) { ctx.filter = filtre + ' blur(16px) brightness(1.04)'; ctx.drawImage(img, ix, iy, iw, ih); ctx.filter = 'none'; }
-    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(bx, by, bw, bh);
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2; roundRect(ctx, bx, by, bw, bh, 26); ctx.stroke();
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.40)'; ctx.shadowBlur = 8; ctx.fillStyle = '#fff';
-    const xl = bx + (bw - w1) / 2; kayaksDuo(ctx, xl + 42, by + 48, 1.3);
-    ctx.textAlign = 'left'; ctx.font = fnt(o.kb || 700, 34); ctx.fillText(l1, xl + 100, by + 52);
-    let x = bx + (bw - tot) / 2; p2.forEach(([t, w, z]) => { ctx.font = fnt(w, z); ctx.fillText(t, x, by + 98); x += ctx.measureText(t).width; });
+    const bw0 = Math.max(w1, tot) + 60, bh0 = 124, by = 214 - 114;
+    // encart centré entre la séparation des deux photos et le bord droit, sans la toucher
+    const sxA = yy => (img && sk) ? (sk.a * ((yy - iy) / rr) + sk.b) * rr + ix : W / 2;
+    const gauche = Math.max(sxA(by), sxA(by + bh0)) + 22, dispo = W - 22 - gauche;
+    const k = Math.min(1, dispo / bw0), bw = bw0 * k, bh = bh0 * k, bx = gauche + (dispo - bw) / 2;
+    ctx.save(); ctx.translate(bx, by); ctx.scale(k, k); ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 10; ctx.fillStyle = '#fff';
+    const xl = (bw0 - w1) / 2; kayaksDuo(ctx, xl + 42, 48, 1.3);
+    ctx.textAlign = 'left'; ctx.font = fnt(o.kb || 700, 34); ctx.fillText(l1, xl + 100, 52);
+    let x = (bw0 - tot) / 2; p2.forEach(([t, w, z]) => { ctx.font = fnt(w, z); ctx.fillText(t, x, 98); x += ctx.measureText(t).width; });
     ctx.restore(); ctx.textAlign = 'center';
   }
   // nom
@@ -295,10 +355,16 @@ function dessiner(ctx, W, H, img, o) {
     } }
   // ruban : période de calendrier couverte
   {
-    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0); d1.setDate(d1.getDate() + 90);
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0); if (W3.calendrier) { d1.setDate(1); d1.setMonth(d1.getMonth() + (W3.sansPrix ? 6 : 3)); d1.setDate(0); } else d1.setDate(d1.getDate() + 90);
     const fd = (d, an) => d.getDate() + ' ' + MOISAB[d.getMonth()] + (an ? ' ' + d.getFullYear() : '');
-    const txt = 'DISPONIBILITÉS DU ' + (fd(d0, d0.getFullYear() !== d1.getFullYear()) + ' AU ' + fd(d1, true)).toUpperCase();
-    y += 64; ctx.font = '700 27px ' + SANS; ls(ctx, 2); const tw = ctx.measureText(txt).width; const rw = Math.min(Math.max(tw + 48, largAcc), W - 70), rhh = 50, rx = (W - rw) / 2, ry = y - 34;
+    const periode = 'DISPONIBILITÉS DU ' + (fd(d0, d0.getFullYear() !== d1.getFullYear()) + ' AU ' + fd(d1, true)).toUpperCase();
+    // ruban : « RÉSERVATIONS : adresse du site » quand le site est publié
+    const txt = W3.lien ? 'RÉSERVATIONS : ' + W3.lien : periode;
+    // avec le site : « RÉSERVATIONS » discret, adresse web grande, en gras et soulignée
+    // avec le site : étiquette orange inclinée « RÉSERVEZ ICI », adresse en grand, curseur qui clique
+    const R1 = 'RÉSERVEZ ICI', FR1 = '800 22px ' + SANS, FR2 = '800 32px ' + SANS;
+    let tw, tagW = 0, urlW = 0; if (W3.lien) { ctx.font = FR1; ls(ctx, 1.5); tagW = ctx.measureText(R1).width + 34; ctx.font = FR2; ls(ctx, .3); urlW = ctx.measureText(W3.lien).width; tw = tagW + 22 + urlW + 44; }
+    y += 64; ctx.font = '700 27px ' + SANS; ls(ctx, 2); if (!W3.lien) tw = ctx.measureText(txt).width; const rw = Math.min(Math.max(tw + 48, largAcc), W - 70), rhh = 50, rx = (W - rw) / 2, ry = y - 34;
     const qd = 34, dec = 9;
     ctx.fillStyle = o.pied; [-1, 1].forEach(sg => { const ex = sg < 0 ? rx - qd + 14 : rx + rw - 14; ctx.beginPath();
       if (sg < 0) { ctx.moveTo(ex + qd, ry + dec); ctx.lineTo(ex, ry + dec); ctx.lineTo(ex + 12, ry + dec + rhh / 2); ctx.lineTo(ex, ry + dec + rhh); ctx.lineTo(ex + qd, ry + dec + rhh); }
@@ -306,19 +372,40 @@ function dessiner(ctx, W, H, img, o) {
       ctx.closePath(); ctx.fill(); });
     ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = '#000'; [[rx, rx + 14], [rx + rw, rx + rw - 14]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a, ry + rhh); ctx.lineTo(b, ry + rhh + dec); ctx.lineTo(b, ry + rhh); ctx.closePath(); ctx.fill(); }); ctx.restore();
     ctx.fillStyle = o.accent; ctx.fillRect(rx, ry, rw, rhh);
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, ry + 35, rw - 20); ls(ctx, 0);
-    y += 56; ls(ctx, 2); ctx.font = '600 27px ' + SANS; ctx.fillStyle = o.texte2; ctx.fillText(W3.sansPrix ? 'RÉSERVEZ EN DIRECT SUR NOTRE SITE' : chT('tarifs', 'TARIFS EN DIRECT PAR NUIT, HORS MÉNAGE'), W / 2, y); ls(ctx, 0);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    if (W3.lien) { const k = Math.min(1, (rw - 24) / tw); ctx.save(); ctx.translate(W / 2 - tw * k / 2, ry + rhh / 2); ctx.scale(k, k); ctx.textAlign = 'left';
+      // étiquette inclinée qui déborde du ruban
+      ctx.save(); ctx.translate(tagW / 2, 0); ctx.rotate(-.07); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = o.med === '#fff' || o.med === '#ffffff' ? '#f28c5b' : (o.med || '#f28c5b'); roundRect(ctx, -tagW / 2, -27, tagW, 54, 12); ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.font = FR1; ls(ctx, 1.5); ctx.textAlign = 'center'; ctx.fillText(R1, 0, 8); ctx.restore();
+      // adresse
+      const ux = tagW + 22; ctx.textAlign = 'left'; ctx.font = FR2; ls(ctx, .3); ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 4; ctx.fillText(W3.lien, ux, 11);
+      ctx.shadowColor = 'transparent';
+      // curseur flèche + traits de clic
+      const cx0 = ux + urlW + 8, cy0 = -4; ctx.save(); ctx.translate(cx0, cy0); ctx.rotate(-.18);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 30); ctx.lineTo(7.5, 23); ctx.lineTo(13, 35); ctx.lineTo(18, 32.5); ctx.lineTo(12.5, 21); ctx.lineTo(22, 21); ctx.closePath();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#16353a'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 5; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke();
+      ctx.restore(); ctx.restore(); ctx.font = '700 27px ' + SANS; }
+    else ctx.fillText(txt, W / 2, ry + 35, rw - 20);
+    ls(ctx, 0);
+    if (W3.calendrier && (!W3.sansPrix || W3.lien)) { y += 18; } else { // pas de sous-titre sur les visuels calendrier (période retirée du mailing) // visuel Facebook : l'info tarifs passe dans la ligne du bas
+    y += 56; ls(ctx, 2); ctx.font = '600 27px ' + SANS; ctx.fillStyle = o.texte2;
+    if (W3.sansPrix && W3.lien) { // mailing : la période passe sous le ruban (le lien est dans le ruban)
+      ctx.fillText(periode, W / 2, y, W - 80);
+    } else ctx.fillText(W3.sansPrix ? 'RÉSERVEZ EN DIRECT SUR NOTRE SITE' : W3.calendrier ? 'TARIFS EN DIRECT PAR NUIT EN MILLIERS DE XPF, HORS MÉNAGE' : chT('tarifs', 'TARIFS EN DIRECT PAR NUIT, HORS MÉNAGE'), W / 2, y, W - 80); ls(ctx, 0);
+    }
   }
   const COLS = { we: '#f5a524', vac: '#2b7bbf', fer: '#ee7a5e' };
   const EMOJI = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
   // premier événement phare rencontré dans la période (libellé des Paramètres)
   const evenementPeriode = r => { const d = new Date(r.debut + 'T00:00:00'); for (let k = 0; k < r.nuits; k++) { const e = PXC[isoJ(d)]; if (e && e.evenement) return e.evenement; d.setDate(d.getDate() + 1); } return ''; };
-  { const items = [['we', 'Week-end'], ['vac', 'Vacances scolaires'], ['fer', 'Jour férié']]; ctx.font = '500 27px ' + SANS; ctx.textAlign = 'left';
+  { const items = W3.calendrier ? [['vac', 'Vacances scolaires'], ['we', 'Week-end / férié']] : [['we', 'Week-end'], ['vac', 'Vacances scolaires'], ['fer', 'Jour férié']]; ctx.font = '500 ' + (W3.sansPrix ? 25 : 27) + 'px ' + SANS; ctx.textAlign = 'left';
     const ws = items.map(([, t]) => ctx.measureText(t).width + 38), tot = ws.reduce((a, b) => a + b, 0) + 34 * (items.length - 1); let lx = (W - tot) / 2;
-    items.forEach(([k, t], i) => { badge(ctx, k, lx + 14, y + 37, 14, COLS[k], o.bg); ctx.fillStyle = o.texte2; ctx.fillText(t, lx + 36, y + 46); lx += ws[i] + 34; }); }
+    items.forEach(([k, t], i) => { if (W3.calendrier) { ctx.fillStyle = COUL_CAL[k]; roundRect(ctx, lx + 2, y + 25, 24, 24, 6); ctx.fill(); } else badge(ctx, k, lx + 14, y + 37, 14, COLS[k], o.bg); ctx.fillStyle = o.texte2; ctx.fillText(t, lx + 36, y + 46); lx += ws[i] + 34; }); }
+  const PXC = {}; ((S.res.prix || {}).calendrier || []).forEach(nn => PXC[nn.date] = nn);
+  if (W3.calendrier) calendriersVisuel(ctx, W, H, y + 74, W3.sansPrix ? H - 34 : H - 124, o, W3.sansPrix ? 6 : 3, !W3.sansPrix); else {
   const RR = R.slice(0, 9), n = Math.max(RR.length, 1), f = 29, zT = y + 98, zB = H - 96, rh = Math.min(46, (zB - zT) / Math.max(n - 1, 1) );
   const x1 = 44, x2 = W - 44, yC = zT + Math.max(0, (zB - zT - (n - 1) * rh) / 2);
-  const PXC = {}; ((S.res.prix || {}).calendrier || []).forEach(nn => PXC[nn.date] = nn);
   const fer = new Set(); { const yrs = new Set(R.flatMap(r => [+r.debut.slice(0, 4), +r.dep.slice(0, 4)])); yrs.forEach(a => feriesPF(a).forEach(d => fer.add(d))); }
   const drapeaux = r => { const fl = { we: false, vac: false, fer: false }; const d = new Date(r.debut + 'T00:00:00');
     for (let k = 0; k <= r.nuits; k++) { const iso = isoJ(d), wd = d.getDay(); if (k < r.nuits) { if (wd === 5 || wd === 6) fl.we = true; if ((PXC[iso] || {}).vacances) fl.vac = true; } if (fer.has(iso) && wd !== 0 && wd !== 6) fl.fer = true; d.setDate(d.getDate() + 1); }
@@ -349,17 +436,31 @@ function dessiner(ctx, W, H, img, o) {
         else { ctx.font = '26px ' + EMOJI; ctx.fillText(pictoEvenement(ev), xn + wN + 10, yy); } } }
     if (!W3.sansPrix) { ctx.textAlign = 'right'; ctx.font = '700 ' + (f + 1) + 'px ' + SANS; ctx.fillStyle = r.min === mini ? o.med : o.accent; ctx.fillText(prix(r.min), x2, yy); }
   });
-  // ligne ménage / autres dates : pastille bien visible
-  {
+  }
+  // ligne ménage / autres dates : pastille bien visible (pas sur le visuel du
+  // mailing : l'adresse du site est déjà sous le ruban)
+  if (!W3.sansPrix) {
     // visuel du mailing (sans prix) : lien du site de réservation à la place du ménage
-    const sp = !!W3.sansPrix, lien = sp && W3.lien;
-    ctx.textAlign = 'left'; const t1 = sp ? 'Réservez en direct' : 'Ménage : ' + prix(P.fraisMenage || 14500) + ' par séjour', t2 = lien ? W3.lien : 'Autres dates sur demande', sep = '    ·    ';
-    const F1 = '600 27px ' + SANS, F2 = (lien ? '700' : '400') + ' 27px ' + SANS;
-    ctx.font = F1; const a1 = ctx.measureText(t1).width; ctx.font = F2; const a3 = ctx.measureText(t2).width; ctx.font = '400 27px ' + SANS; const a2 = ctx.measureText(sep).width;
-    const pw = a1 + a2 + a3 + 56, ph = 52, px = (W - pw) / 2, py = H - 22 - ph;
+    const autres = 'Autres dates sur demande';
+    if (W3.calendrier) { // 2 lignes : infos tarifs, puis « Autres dates sur demande » mis en valeur
+      const l1 = 'Prix par nuit en milliers de XPF  ·  Ménage : ' + prix(P.fraisMenage || 14500) + ' / séjour';
+      ctx.textAlign = 'center'; ctx.fillStyle = o.texte2; ctx.font = '500 25px ' + SANS; ctx.fillText(l1, W / 2, H - 24, W - 40);
+      ctx.font = '700 28px ' + SANS; ls(ctx, 1); const aw = ctx.measureText(autres).width + 64, ah = 48, ax = (W - aw) / 2, ay = H - 116;
+      ctx.fillStyle = o.med; roundRect(ctx, ax, ay, aw, ah, 24); ctx.fill();
+      ctx.fillStyle = o.medTexte || '#fff'; ctx.fillText(autres, W / 2, ay + 34); ls(ctx, 0);
+    } else {
+    const segs = [['Ménage : ' + prix(P.fraisMenage || 14500) + ' par séjour', '600'], [autres, '400']];
+    const sep = '    ·    ', maxW = W - 36;
+    let fz = 27, mes = [];
+    const mesurer = () => { mes = segs.map(([t, w]) => { ctx.font = w + ' ' + fz + 'px ' + SANS; return ctx.measureText(t).width; }); ctx.font = '400 ' + fz + 'px ' + SANS; return mes.reduce((a, b) => a + b, 0) + ctx.measureText(sep).width * (segs.length - 1) + fz * 2; };
+    while (mesurer() > maxW && fz > 18) fz--;
+    ctx.textAlign = 'left'; ctx.font = '400 ' + fz + 'px ' + SANS; const aS = ctx.measureText(sep).width;
+    const pw = mesurer(), ph = 52, px = (W - pw) / 2, py = H - 22 - ph;
     ctx.save(); ctx.globalAlpha = .08; ctx.fillStyle = o.accent; roundRect(ctx, px, py, pw, ph, 26); ctx.fill(); ctx.restore();
-    let x = px + 28; const yb = py + 35; ctx.fillStyle = o.texte; ctx.font = F1; ctx.fillText(t1, x, yb); x += a1;
-    ctx.fillStyle = o.accent; ctx.font = '400 27px ' + SANS; ctx.fillText(sep, x, yb); x += a2; ctx.fillStyle = lien ? o.accent : o.texte; ctx.font = F2; ctx.fillText(t2, x, yb);
+    let x = px + fz; const yb = py + 26 + fz * .33;
+    segs.forEach(([t, w], i) => { if (i) { ctx.fillStyle = o.accent; ctx.font = '400 ' + fz + 'px ' + SANS; ctx.fillText(sep, x, yb); x += aS; }
+      ctx.fillStyle = o.texte; ctx.font = w + ' ' + fz + 'px ' + SANS; ctx.fillText(t, x, yb); x += mes[i]; });
+    }
     ctx.textAlign = 'center';
   }
 
