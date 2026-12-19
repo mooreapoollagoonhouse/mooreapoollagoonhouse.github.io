@@ -164,6 +164,7 @@ footer a{color:#fff}
 .champs .large{grid-column:1/-1}
 .champs input,.champs select,.champs textarea{min-width:0;box-sizing:border-box;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid #d9cfbf;border-radius:10px;color:var(--texte);background:#fff}
 .champs textarea{min-height:70px;resize:vertical}
+.capInfo{display:none;border-radius:12px;padding:10px 14px;font-size:.92rem;line-height:1.45}.capInfo.appoint{display:block;background:#eaf6f4;border:1px solid #9fd3cb;color:#155e57}.capInfo.secoue{animation:secoue .45s}@keyframes secoue{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.capInfo.trop{display:block;background:#fff1ec;border:2px solid var(--med);color:#8a3417;font-weight:500}
 @media (min-width:720px){#fRes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}#fRes>:nth-child(3),#fRes>:nth-child(4){grid-column:span 2;order:1}#fRes>:nth-child(n+7){order:2}#fRes textarea{min-height:52px}.fen .corps{padding:12px 20px 14px}.fen .recap{padding:8px 14px;margin-bottom:10px}.fen .opts{margin-bottom:10px}.opts .aide{white-space:nowrap}}
 .piege{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 .err{color:#b3261e;font-weight:600;margin:10px 0 0;text-align:center}
@@ -233,7 +234,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=2.32"></script>
+<script src="visuel.js?v=2.34"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
@@ -249,6 +250,9 @@ const T = {
   prenom:"Prénom",nom:"Nom",email:"E-mail",tel:"Téléphone (WhatsApp)",adultes:"Adultes",enfants:"Enfants",message:"Message (facultatif)",
   envoyer:"Envoyer ma demande",envoi:"Envoi en cours…",obligatoire:"Merci de remplir le prénom, le nom, l'e-mail et le téléphone.",emailKO:"L'adresse e-mail semble incorrecte.",
   capacite:"La maison accueille %n voyageurs au plus.",
+  capTrop:"😊 Désolés, la maison peut accueillir <b>%m personnes au maximum</b> (%n couchages + 1 couchage d'appoint). Vous êtes plus nombreux ? Écrivez-nous par e-mail ou WhatsApp, on en parle volontiers !",
+  capAppoint:"🛏️ Vous serez %m : avec plaisir ! Le %m<sup>e</sup> couchage sera un <b>couchage d'appoint</b> (petit lit sans moustiquaire).",
+  capMsg:"[Couchage d'appoint] %m voyageurs : le %me couchage sera un petit lit sans moustiquaire",
   min2refus:"2 nuits minimum pour une arrivée ce jour-là (week-end, férié ou vacances scolaires).",min2info:"(2 nuits minimum à cette période)",plusDispo:"Désolé, ces dates viennent d'être réservées : choisissez-en d'autres dans le calendrier.",
   echec:"L'envoi n'a pas abouti. Vous pouvez nous envoyer la demande par e-mail ou WhatsApp :",parMail:"Par e-mail",parWa:"Par WhatsApp",
   noteForm:"Aucun paiement maintenant : nous vous confirmons tout par e-mail.",
@@ -280,6 +284,9 @@ const T = {
   prenom:"First name",nom:"Last name",email:"E-mail",tel:"Phone (WhatsApp)",adultes:"Adults",enfants:"Children",message:"Message (optional)",
   envoyer:"Send my request",envoi:"Sending…",obligatoire:"Please fill in your first name, last name, e-mail and phone.",emailKO:"The e-mail address looks incorrect.",
   capacite:"The house sleeps %n guests at most.",
+  capTrop:"😊 Sorry, the house can welcome <b>%m guests at most</b> (%n beds + 1 extra bed). More people in your group? Write to us by e-mail or WhatsApp, we'll be happy to talk about it!",
+  capAppoint:"🛏️ %m guests: you're welcome! The %m<sup>th</sup> guest will sleep in an <b>extra bed</b> (small bed without mosquito net).",
+  capMsg:"[Extra bed] %m guests: the %mth guest will sleep in a small bed without mosquito net",
   min2refus:"2-night minimum for an arrival on that day (weekend, public holiday or school holidays).",min2info:"(2-night minimum at this time)",plusDispo:"Sorry, these dates have just been booked: please pick other dates on the calendar.",
   echec:"Your request could not be sent. You can send it by e-mail or WhatsApp:",parMail:"By e-mail",parWa:"On WhatsApp",
   noteForm:"No payment now: we confirm everything by e-mail.",
@@ -551,7 +558,8 @@ function ouvrirResa() {
     '<form id="fRes" class="champs" novalidate>' +
     '<label>' + t('prenom') + '<input id="fP" autocomplete="given-name"></label><label>' + t('nom') + '<input id="fN" autocomplete="family-name"></label>' +
     '<label>' + t('email') + '<input id="fM" type="email" autocomplete="email"></label><label>' + t('tel') + '<input id="fT" type="tel" autocomplete="tel"></label>' +
-    '<label>' + t('adultes') + '<select id="fA">' + opt(1, SITE.capacite, Math.min(2, SITE.capacite)) + '</select></label><label>' + t('enfants') + '<select id="fE">' + opt(0, SITE.capacite - 1, 0) + '</select></label>' +
+    '<label>' + t('adultes') + '<select id="fA">' + opt(1, SITE.capacite, Math.min(2, SITE.capacite)) + '</select></label><label>' + t('enfants') + '<select id="fE">' + opt(0, SITE.capacite, 0) + '</select></label>' +
+    '<div class="large capInfo" id="fCap" role="status" aria-live="polite"></div>' +
     '<label class="large bebe"><input type="checkbox" id="fBebe"><span>' + t('bebe') + '</span></label>' +
     '<label class="large">' + t('message') + '<textarea id="fMsg" maxlength="1500"></textarea></label>' +
     '<label class="piege" aria-hidden="true">Site<input id="fSite" tabindex="-1" autocomplete="off"></label>' +
@@ -563,6 +571,12 @@ function ouvrirResa() {
     $('#lTot').innerHTML = '<span>' + t('total') + '</span><span>' + xpf(x.total) + (e ? ' <small style="font-weight:400;color:var(--texte2)">(' + t('env', {e: eu(e)}) + ')</small>' : '') + '</span>';
   };
   majTotal();
+  
+  const majCap = () => { const n = +$('#fA').value + +$('#fE').value, c = SITE.capacite, b = $('#fCap');
+    b.className = 'large capInfo' + (n > c + 1 ? ' trop' : n === c + 1 ? ' appoint' : '');
+    b.innerHTML = n > c + 1 ? t('capTrop', {n: c, m: c + 1}) : n === c + 1 ? t('capAppoint', {m: n}) : '';
+    if (n <= c + 1) $('#fErr').innerHTML = ''; };
+  $('#fA').onchange = $('#fE').onchange = majCap;
   document.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => {
     const k = c.dataset.opt, autre = k === 'ant' ? 'tard' : 'ant';
     optSel[k] = c.checked;
@@ -579,11 +593,11 @@ function ouvrirResa() {
     if (!v('#fP') || !v('#fN') || !v('#fM') || !v('#fT')) return err(t('obligatoire'));
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('#fM'))) return err(t('emailKO'));
     const ad = +v('#fA'), en = +v('#fE');
-    if (ad + en > SITE.capacite) return err(t('capacite', {n: SITE.capacite}));
+    if (ad + en > SITE.capacite + 1) { majCap(); $('#fErr').innerHTML = ''; const bc = $('#fCap'); bc.scrollIntoView({block: 'center', behavior: 'smooth'}); bc.classList.remove('secoue'); void bc.offsetWidth; bc.classList.add('secoue'); return; }
     if (!plageLibre(arr, dep)) return err(t('plusDispo'));
     const s = sejour(), ot = optTexte(true);
     const bebe = $('#fBebe').checked;
-    const msg = (ot ? '[Options] ' + ot + ' = ' + xpf(s.opt) + '\n' : '') + (bebe ? '[Bébé] Lit bébé et chaise haute demandés\n' : '') + v('#fMsg');
+    const msg = (ot ? '[Options] ' + ot + ' = ' + xpf(s.opt) + '\n' : '') + (bebe ? '[Bébé] Lit bébé et chaise haute demandés\n' : '') + (ad + en === SITE.capacite + 1 ? t('capMsg', {m: ad + en}) + '\n' : '') + v('#fMsg');
     const demande = {id: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), arrivee: arr, depart: dep,
       prenom: v('#fP'), nom: v('#fN'), email: v('#fM'), tel: v('#fT'), adultes: ad, enfants: en, total: s.total, lang: L, message: msg, optAnt: !!(optSel.ant && optDispo().ant), optTard: !!(optSel.tard && optDispo().tard), optPrix: s.opt, bebe, piege: v('#fSite')};
     const b = $('#fEnv'); b.disabled = true; b.textContent = t('envoi');
@@ -627,7 +641,7 @@ $('#cal').onclick = e => { const c = e.target.closest('[data-d]'); if (c && !c.c
 $('#plus').onclick = () => { six = six ? 0 : 1; calendrier(); $('#dispo').scrollIntoView({behavior: 'smooth'}); };
 $('#reserver').onclick = ouvrirResa;
 $('#fFer').onclick = fermer;
-// la fenêtre de réservation ne se ferme que par la croix (un clic à côté ne fait pas perdre la saisie)
+
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { L = b.dataset.lang; localStorage.setItem('lang', L); textes(); });
 
@@ -719,12 +733,13 @@ function placerFleur() {
         k.style.left = Math.round(g + (dispo - kw * sc) / 2) + 'px'; k.style.right = 'auto';
         if (sc < 1) k.style.transform = 'scale(' + sc.toFixed(3) + ')';
         
+        
         const fh = horizonPhoto(), l2 = k.querySelector('.l2');
         l2.style.marginTop = '';
         if (fh) {
           const ph = heroImg.naturalHeight * G.r, pH = G.iy + (fh + .037) * ph, pB = G.iy + (fh + .061) * ph, pad = Math.max(3, .006 * ph);
           let r1 = k.querySelector('.l1 span').getBoundingClientRect(), r2 = l2.getBoundingClientRect();
-          const ecart = (pB - pH) + 2 * pad - (r2.top - r1.bottom) - .22 * parseFloat(getComputedStyle(l2).fontSize) * sc;
+          const ecart = (pB - pH) + 2 * pad - (r2.top - r1.bottom) - .22 * parseFloat(getComputedStyle(l2).fontSize) * sc; 
           if (ecart > 0) l2.style.marginTop = (2 + ecart / sc).toFixed(1) + 'px';
           r1 = k.querySelector('.l1 span').getBoundingClientRect();
           const top = Math.max(58, k.offsetTop + (pH - pad) - (r1.bottom - hr.top));
