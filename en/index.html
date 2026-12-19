@@ -719,10 +719,15 @@ function placerFleur() {
         k.style.left = Math.round(g + (dispo - kw * sc) / 2) + 'px'; k.style.right = 'auto';
         if (sc < 1) k.style.transform = 'scale(' + sc.toFixed(3) + ')';
         
-        const fh = horizonPhoto();
+        const fh = horizonPhoto(), l2 = k.querySelector('.l2');
+        l2.style.marginTop = '';
         if (fh) {
-          const yH = G.iy + fh * heroImg.naturalHeight * G.r, r1 = k.querySelector('.l1 span').getBoundingClientRect(), r2 = k.querySelector('.l2').getBoundingClientRect();
-          const mid = ((r1.bottom + r2.top) / 2) - hr.top, top = Math.max(58, k.offsetTop + yH - mid);
+          const ph = heroImg.naturalHeight * G.r, pH = G.iy + (fh + .037) * ph, pB = G.iy + (fh + .061) * ph, pad = Math.max(3, .006 * ph);
+          let r1 = k.querySelector('.l1 span').getBoundingClientRect(), r2 = l2.getBoundingClientRect();
+          const ecart = (pB - pH) + 2 * pad - (r2.top - r1.bottom) - .22 * parseFloat(getComputedStyle(l2).fontSize) * sc;
+          if (ecart > 0) l2.style.marginTop = (2 + ecart / sc).toFixed(1) + 'px';
+          r1 = k.querySelector('.l1 span').getBoundingClientRect();
+          const top = Math.max(58, k.offsetTop + (pH - pad) - (r1.bottom - hr.top));
           k.style.top = Math.round(top) + 'px';
         }
       } else if (f) {
