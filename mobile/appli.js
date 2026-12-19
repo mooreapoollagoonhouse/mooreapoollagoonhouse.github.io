@@ -173,7 +173,14 @@ function vAccueil() {
   const tuile = (lib, val, note = '', cls = '') => `<div class="tuile ${cls}"><div class="lib">${lib}</div><div class="val">${val}</div>${note ? `<div class="note">${note}</div>` : ''}</div>`;
   const proch = (S.D.arrivees || []).map(parId).filter(r => r && r.arrivee >= a).slice(0, 5);
   const aconf = resas().filter(r => r.aConfirmer && r.depart >= a);
-  return `<div class="tuiles">
+  const PR = S.D.prospects || [];
+  return `${PR.length ? `<h2>📇 Nouvelles demandes de prospects (${PR.length})</h2>
+  <div class="carte">${PR.map((p, i) => `<div class="ligne"><div class="ic">📇</div><div class="corps"><b>${esc(p.nom || p.email)}</b>${p.date ? ` <span class="sej">${esc(dcourt(p.date))}</span>` : ''}
+    <div class="sej">${esc(p.sujet || '')}</div>
+    <details><summary class="sej" style="color:var(--bleu)">Voir la demande et la réponse préparée</summary><div class="sej" style="white-space:pre-wrap;margin:6px 0">${esc(p.message || '')}</div><div style="white-space:pre-wrap;border-left:3px solid var(--bleu);padding-left:8px;margin:6px 0">${esc(p.repTexte || '')}</div></details>
+    <div class="actions"><a href="#" data-prep="${i}">✉️ Répondre</a></div></div></div>`).join('')}
+    <div class="ligne"><div class="corps sej">« Répondre » ouvre ta messagerie avec la réponse prête (dates, prix du site, questions). Envoie-la depuis la boîte de la maison : le logiciel ajoutera ensuite le prospect à la base tout seul.</div></div></div>` : ''}
+  <div class="tuiles">
     ${tuile('Arrivées aujourd’hui', arr.length, noms(arr))}${tuile('Départs aujourd’hui', dep.length, noms(dep))}
     ${tuile('En séjour', enSejour.length ? enSejour.length : '—', enSejour.map(r => client(r) + ' (départ ' + dcourt(r.depart) + ')').join(', '), 'large')}
     ${tuile('Tâches à faire', T.length)}${tuile('Alertes', V.filter(v => v.niveau === 'alerte').length, V.filter(v => v.niveau !== 'alerte').length + ' point(s) d’attention')}
@@ -186,7 +193,14 @@ function vAccueil() {
   <h2>Vérifications et alertes (${V.length})</h2>
   <div class="carte">${V.length ? V.map(v => `<div class="ligne verif ${esc(v.niveau)} ${v.resaId ? 'clic' : ''}" ${v.resaId ? `data-id="${esc(v.resaId)}"` : ''}><div class="ic">${v.niveau === 'alerte' ? '⛔' : '⚠️'}</div><div class="corps"><b>${esc(v.titre)}</b><div class="sej">${esc(v.detail)}</div></div></div>`).join('') : '<div class="vide">Aucune anomalie détectée. ✅</div>'}</div>`;
 }
-APRES.accueil = () => { lier(); const t = $('#tToutes'); if (t) t.onclick = () => { S.toutes = true; rendre(); }; };
+APRES.accueil = () => {
+  lier(); const t = $('#tToutes'); if (t) t.onclick = () => { S.toutes = true; rendre(); };
+  $$('[data-prep]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const p = (S.D.prospects || [])[+a.dataset.prep]; if (!p) return;
+    location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.repSujet || '')}&body=${encodeURIComponent(p.repTexte || '')}`;
+  });
+};
 
 function vResas() {
   const f = (k, l) => `<button data-f="${k}" class="${S.filtre === k ? 'actif' : ''}">${l}</button>`;
