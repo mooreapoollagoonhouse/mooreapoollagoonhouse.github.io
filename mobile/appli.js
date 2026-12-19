@@ -158,7 +158,7 @@ const confirmees = () => resas().filter(r => !r.aConfirmer && r.arrivee && r.dep
 const parId = id => resas().find(r => r.id === id);
 function lier() { $$('[data-id]').forEach(el => el.onclick = () => { S.depuis = S.vue; location.hash = 'resa/' + encodeURIComponent(el.dataset.id); }); }
 
-const TYPE_TACHE = { fiche: '🧹', ficheAnnulee: '🚫', confirmation: '📝', relance: '🔔', derniere: '⛔', acompte: '⏳', acrecu: '🙏', solde: '💶', livret: '📖', arrivee: '🌺', encours: '🏝️', veille: '🧳', avis: '⭐', fiches: '🧹', demande: '📨', projet: '📨', demandeSite: '📨' };
+const TYPE_TACHE = { ficheCorr: '🧹', fiche: '🧹', ficheAnnulee: '🚫', confirmation: '📝', relance: '🔔', derniere: '⛔', acompte: '⏳', acrecu: '🙏', solde: '💶', livret: '📖', arrivee: '🌺', encours: '🏝️', veille: '🧳', avis: '⭐', fiches: '🧹', demande: '📨', projet: '📨', demandeSite: '📨' };
 function ligneResa(r, droite) {
   return `<div class="ligne clic" data-id="${esc(r.id)}"><div class="corps"><b>${client(r)}</b> ${pill(r)}${r.off ? ' <span class="off">OFF</span>' : ''}
     <div class="sej">${djour(r.arrivee)} → ${djour(r.depart)} · ${nuits(r)} nuit${nuits(r) > 1 ? 's' : ''} · ${r.occupants} pers.${r.litBebe === 'Oui' ? ' 👶' : ''}</div></div>
