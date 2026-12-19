@@ -1,6 +1,6 @@
 // Service worker de l'appli mobile GestionMPLH : l'appli fonctionne hors ligne
 // (dernière copie des données gardée en cache, toujours chiffrée).
-const CACHE = 'gmplh-mobile-v1';
+const CACHE = 'gmplh-mobile-v2';
 const APPLI = ['./', 'index.html', 'appli.js', 'appli.css', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APPLI)).then(() => self.skipWaiting()));
