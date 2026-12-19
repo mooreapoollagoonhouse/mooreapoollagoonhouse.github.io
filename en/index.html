@@ -58,6 +58,7 @@ a{color:var(--accent)}
 .kayak .l2 b{font-size:1.18em}
 .nom{position:absolute;left:0;right:0;bottom:clamp(56px,7vw,92px);text-align:center;z-index:2}
 .nom h1{display:inline-block;position:relative;margin:0;font-family:var(--ft),cursive;font-weight:400;font-size:clamp(1.7rem,5.6vw,4.4rem);white-space:nowrap;line-height:1.1;text-shadow:0 2px 16px rgba(0,0,0,.5);padding:0 .3em}
+.nom h1 .sous{display:block;font-family:system-ui,sans-serif;font-size:clamp(.8rem,1.5vw,1.15rem);letter-spacing:.08em;margin-top:clamp(6px,1.6vw,22px);font-weight:500;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .nom canvas{position:absolute;right:-.44em;top:-.46em;width:1.9em;height:1.9em;pointer-events:none;z-index:-1}
 .vague{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(60px,8vw,110px);z-index:1;display:block}
 .bande{background:var(--pied);color:var(--piedTexte);text-align:center;font-weight:600;font-size:clamp(.92rem,1.7vw,1.3rem);padding:4px 10px 14px;margin-top:-1px}
@@ -181,7 +182,7 @@ footer a{color:#fff}
   <div class="entete"><span id="et0"></span><canvas id="cvTiare" width="68" height="68"></canvas><span id="et1"></span></div>
   <div class="medaillon" id="medaillon"><span class="a" id="mA"></span><span class="p" id="mP"></span><span class="n" id="mN"></span><span class="h" id="mH"></span></div>
   <div class="kayak"><div class="l1"><canvas id="cvKayak" width="124" height="80"></canvas><span id="k1"></span></div><div class="l2" id="k2"></div></div>
-  <div class="nom"><h1 id="nom">Moorea Pool &amp; Lagoon House<canvas id="cvFleur" width="160" height="160"></canvas></h1></div>
+  <div class="nom"><h1 id="nom">Moorea Pool &amp; Lagoon House<canvas id="cvFleur" width="160" height="160"></canvas><span class="sous" data-t="sousNom">Maison avec piscine et accès au lagon à Moorea</span></h1></div>
   <svg class="vague" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path id="vg" fill="#0f8b8d" d="M0 70 C 140 92 260 50 460 84 C 700 124 900 18 1130 52 C 1270 72 1370 40 1440 30 L1440 110 L0 110 Z"/></svg>
 </header>
 <div class="bande" id="bande"></div>
@@ -236,6 +237,7 @@ window.CHARTE = CH;
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
   aideCal:"Sélectionnez votre séjour directement dans le calendrier.",
+  sousNom:"Maison avec piscine et accès au lagon à Moorea",
   contactTxt:"Une question ? Écrivez-nous ou appelez-nous : nous répondons rapidement.",
   maj:"Disponibilités mises à jour le",ical:"Calendrier des disponibilités (iCal)",dispo1:"Disponibilités",jourDep:"départ",dispoDu:"du %a au %b",
   plus:"Voir les 6 mois suivants",moins:"Revenir aux 6 premiers mois",
@@ -266,6 +268,7 @@ const T = {
   wa:"WhatsApp",mois:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],jours:["lu","ma","me","je","ve","sa","di"]},
  en:{libre:"Available: price / night",pris:"Booked",vac:"School holidays",we:"Weekend / public holiday",votreSejour:"Your stay",laMaison:"The house",photos:"Photos",contact:"Contact",altPhoto:"%m, holiday home with pool in Moorea: photo %n",maps:"Find us on Google Maps",avis:"⭐ Review us on Google",
   aideCal:"Select your stay directly in the calendar.",
+  sousNom:"House with private pool and lagoon access in Moorea",
   contactTxt:"Any question? Write or call us: we reply quickly.",
   maj:"Availability updated on",ical:"Availability calendar (iCal)",dispo1:"Availability",jourDep:"check-out",dispoDu:"from %a to %b",
   plus:"See the next 6 months",moins:"Back to the first 6 months",
