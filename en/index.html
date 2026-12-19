@@ -151,7 +151,7 @@ footer{background:var(--texte);color:#d8cfc2;padding:26px 0;font-size:.9rem}
 footer a{color:#fff}
 .fond{position:fixed;inset:0;background:rgba(30,25,20,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 .fond.ouvert{display:flex}
-.fen{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.fen{background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .fen header{background:var(--accent);color:#fff;padding:14px 20px;border-radius:20px 20px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .fen header h3{margin:0;font-family:var(--ft),cursive;font-weight:400;font-size:1.6rem}
 .fen header button{background:none;border:0;color:#fff;font-size:1.8rem;cursor:pointer;line-height:1}
@@ -164,6 +164,7 @@ footer a{color:#fff}
 .champs .large{grid-column:1/-1}
 .champs input,.champs select,.champs textarea{min-width:0;box-sizing:border-box;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid #d9cfbf;border-radius:10px;color:var(--texte);background:#fff}
 .champs textarea{min-height:70px;resize:vertical}
+@media (min-width:720px){#fRes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}#fRes>:nth-child(3),#fRes>:nth-child(4){grid-column:span 2;order:1}#fRes>:nth-child(n+7){order:2}#fRes textarea{min-height:52px}.fen .corps{padding:12px 20px 14px}.fen .recap{padding:8px 14px;margin-bottom:10px}.fen .opts{margin-bottom:10px}.opts .aide{white-space:nowrap}}
 .piege{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 .err{color:#b3261e;font-weight:600;margin:10px 0 0;text-align:center}
 .note{color:var(--texte2);font-size:.86rem}
@@ -255,7 +256,7 @@ const T = {
   noteCourt:"Arrivée dans moins de %j jours : le <b>règlement du séjour</b> est à prévoir à la réservation.",
   payVir:"Virement bancaire · Banque de Tahiti",payCarte:"Carte bancaire · Deblock",payVirC:"Virement bancaire",payCarteC:"Carte bancaire",
   optTitre:"Options (selon disponibilité)",infoAnt:"Option check-in anticipé dès %h",infoTard:"Option check-out tardif jusqu'à %h",bebe:"<b>Lit bébé et chaise haute</b> : vous venez avec un tout-petit ? Cochez cette case, nous préparons tout pour l'accueillir 👶",optAnt:"<b>Check-in anticipé</b> : arrivée dès %h",optTard:"<b>Check-out tardif</b> : départ jusqu'à %h",
-  optOffert:"offert",optAide:"Prix dégressif à l'approche de l'arrivée. Le check-in anticipé ou le check-out tardif est offert à moins de %j jours de l'arrivée.",optAide8:"Arrivée dans moins de %j jours : la 1ère option est offerte ! La 2nde est à 1/3 du prix de la nuit.",optLigne:"Options",optUne:"une offerte",
+  optOffert:"offert",optAide:"Tarif dégressif. Le check-in anticipé ou check-out tardif est offert à moins de %j jours de l'arrivée.",optAide8:"Arrivée dans moins de %j jours : la 1ère option est offerte ! La 2nde est à 1/3 du prix de la nuit.",optLigne:"Options",optUne:"une offerte",
   merciOpt:"<b>Options :</b> %o, soit <b>%m</b>, compris dans le total de %t.",merciOpt0:"<b>Option offerte :</b> %o.",
   merciRegl:"<b>Règlement :</b> <b>%m</b> <span class='nw'>(soit %e €)</span> à régler à la réservation, par virement bancaire (Banque de Tahiti) ou par carte via Deblock.",
   merci2b:"Vous allez recevoir très rapidement un e-mail de confirmation avec les informations de paiement.",
@@ -286,7 +287,7 @@ const T = {
   noteCourt:"Arrival in less than %j days: <b>full payment</b> of the stay is due when booking.",
   payVir:"Bank transfer · Banque de Tahiti",payCarte:"Card payment · Deblock",payVirC:"Bank transfer",payCarteC:"Card payment",
   optTitre:"Options (subject to availability)",infoAnt:"Early check-in option from %h",infoTard:"Late check-out option until %h",bebe:"<b>Baby cot and high chair</b>: travelling with a little one? Tick this box and we will have everything ready to welcome them 👶",optAnt:"<b>Early check-in</b>: arrive from %h",optTard:"<b>Late check-out</b>: leave until %h",
-  optOffert:"free",optAide:"The price decreases as your arrival approaches. Early check-in or late check-out is free less than %j days before arrival.",optAide8:"Arrival in less than %j days: the first option is free! The second one is 1/3 of the night's price.",optLigne:"Options",optUne:"one free",
+  optOffert:"free",optAide:"Decreasing rate. Early check-in or late check-out is free less than %j days before arrival.",optAide8:"Arrival in less than %j days: the first option is free! The second one is 1/3 of the night's price.",optLigne:"Options",optUne:"one free",
   merciOpt:"<b>Options:</b> %o, i.e. <b>%m</b>, included in the total of %t.",merciOpt0:"<b>Free option:</b> %o.",
   merciRegl:"<b>Payment:</b> <b>%m</b> <span class='nw'>(i.e. €%e)</span> due when booking, by bank transfer (Banque de Tahiti) or by card via Deblock.",
   merci2b:"You will very shortly receive a confirmation e-mail with the payment details.",
