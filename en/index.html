@@ -237,7 +237,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=2.68"></script>
+<script src="visuel.js?v=2.69"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
@@ -426,8 +426,8 @@ function clic(s) {
   else if (libre(s)) { arr = s; dep = null; }
   calendrier();
 }
-// v2.69 : remise long séjour (paliers SITE.remLong, du plus long au plus court) sur
-// les nuits et les options, jamais sur le ménage ; arrondie à la centaine de francs.
+
+
 const remTaux = n => { const p = (SITE.remLong || []).find(x => n >= x.n); return p ? p.t : 0; };
 const pctTxt = x => String(Math.round(x * 100));
 function remPromo() { const P = (SITE.remLong || []).slice().sort((a, b) => a.n - b.n); if (!P.length) return '';
@@ -512,7 +512,7 @@ function calendrier() {
       if (arr && !dep && s === ajJ(arr, 1) && min2(arr)) cl += ' min2';
       const hor = h => '<span class="hor">' + esc(t('horsOpt', {h: heure(h).replace(/h00$/, 'h')})) + '</span>';
       if (arr && s === arr) { cl += ' bout'; prix += hor(SITE.checkin); }
-      else if (dep && s === dep) { cl += ' fin'; prix = '<small>' + t('jourDep') + '</small>' + hor(SITE.checkout); }
+      else if (dep && s === dep) { cl += ' fin'; prix = '<small>' + t('jourDep') + '</small>' + hor(SITE.checkout); } 
       else if (arr && dep && s > arr && s < dep) cl += ' sel';
       h += '<div class="' + cl + '" data-d="' + s + '">' + k + prix + evtCase(s) + '</div>';
     }
