@@ -95,7 +95,7 @@ a{color:var(--accent)}
 .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .jours .ent{font-size:.72rem;color:var(--texte2);text-align:center}
 .j{position:relative;border-radius:8px;min-height:68px;padding:5px 1px 26px;text-align:center;font-size:.92rem;font-weight:600;background:#f4fbfa;border:2px solid transparent;cursor:pointer;user-select:none;line-height:1.15}
-.j .hor{display:block;font-size:.54rem;font-weight:600;line-height:1.1;margin-top:2px;white-space:normal;letter-spacing:-.02em;opacity:.85}
+.j .hor{position:absolute;left:0;right:0;bottom:2px;font-size:.52rem;font-weight:600;line-height:1;white-space:nowrap;letter-spacing:-.02em;opacity:.85}
 #resume .promo{display:block;margin-top:4px;color:var(--accent);font-weight:700}
 .recap .lig.rem span:last-child{color:var(--accent);font-weight:700}
 .j small{display:block;font-size:.66rem;color:var(--accent);font-weight:700;margin-top:2px;white-space:nowrap;letter-spacing:-.02em}
@@ -263,7 +263,7 @@ const T = {
   noteCourt:"Arrivée dans moins de %j jours : le <b>règlement du séjour</b> est à prévoir à la réservation.",
   payVir:"Virement bancaire · Banque de Tahiti",payCarte:"Carte bancaire · Deblock",payVirC:"Virement bancaire",payCarteC:"Carte bancaire",
   optTitre:"Options (selon disponibilité)",infoAnt:"Option check-in anticipé dès %h",infoTard:"Option check-out tardif jusqu'à %h",bebe:"<b>Lit bébé et chaise haute</b> : vous venez avec un tout-petit ? Cochez cette case, nous préparons tout pour l'accueillir 👶",optAnt:"<b>Check-in anticipé</b> : arrivée dès %h",optTard:"<b>Check-out tardif</b> : départ jusqu'à %h",
-  remLigne:"Remise long séjour (−%p %)",remInc:" · remise −%p % incluse",remPromo:"Remise de %l (hors ménage).",remPal:"%p % dès %n nuits",remEt:" et de ",merciRem:"<b>Remise long séjour :</b> −%p %, soit −%m, déjà déduite du total.",horsOpt:"%h hors\u00a0option",
+  remLigne:"Remise long séjour (−%p %)",remInc:" · remise −%p % incluse",remPromo:"Remise de %l (hors ménage).",remPal:"%p % dès %n nuits",remEt:" et de ",merciRem:"<b>Remise long séjour :</b> −%p %, soit −%m, déjà déduite du total.",horsOpt:"%h hors option",
   optOffert:"offert",optAide:"Tarif dégressif. Le check-in anticipé ou check-out tardif est offert à moins de %j jours de l'arrivée.",optAide8:"Arrivée dans moins de %j jours : la 1ère option est offerte ! La 2nde est à 1/3 du prix de la nuit.",optLigne:"Options",optUne:"une offerte",
   merciOpt:"<b>Options :</b> %o, soit <b>%m</b>, compris dans le total de %t.",merciOpt0:"<b>Option offerte :</b> %o.",
   merciRegl:"<b>Règlement :</b> <b>%m</b> <span class='nw'>(soit %e €)</span> à régler à la réservation, par virement bancaire (Banque de Tahiti) ou par carte via Deblock.",
@@ -298,7 +298,7 @@ const T = {
   noteCourt:"Arrival in less than %j days: <b>full payment</b> of the stay is due when booking.",
   payVir:"Bank transfer · Banque de Tahiti",payCarte:"Card payment · Deblock",payVirC:"Bank transfer",payCarteC:"Card payment",
   optTitre:"Options (subject to availability)",infoAnt:"Early check-in option from %h",infoTard:"Late check-out option until %h",bebe:"<b>Baby cot and high chair</b>: travelling with a little one? Tick this box and we will have everything ready to welcome them 👶",optAnt:"<b>Early check-in</b>: arrive from %h",optTard:"<b>Late check-out</b>: leave until %h",
-remLigne:"Long-stay discount (−%p%)",remInc:" · −%p% discount included",remPromo:"Long-stay discount: %l (cleaning excluded).",remPal:"−%p% from %n nights",remEt:", ",merciRem:"<b>Long-stay discount:</b> −%p%, i.e. −%m, already deducted from the total.",horsOpt:"%h without\u00a0option",
+remLigne:"Long-stay discount (−%p%)",remInc:" · −%p% discount included",remPromo:"Long-stay discount: %l (cleaning excluded).",remPal:"−%p% from %n nights",remEt:", ",merciRem:"<b>Long-stay discount:</b> −%p%, i.e. −%m, already deducted from the total.",horsOpt:"%h without option",
   optOffert:"free",optAide:"Decreasing rate. Early check-in or late check-out is free less than %j days before arrival.",optAide8:"Arrival in less than %j days: the first option is free! The second one is 1/3 of the night's price.",optLigne:"Options",optUne:"one free",
   merciOpt:"<b>Options:</b> %o, i.e. <b>%m</b>, included in the total of %t.",merciOpt0:"<b>Free option:</b> %o.",
   merciRegl:"<b>Payment:</b> <b>%m</b> <span class='nw'>(i.e. €%e)</span> due when booking, by bank transfer (Banque de Tahiti) or by card via Deblock.",
@@ -510,7 +510,7 @@ function calendrier() {
       else if (!libre(s)) { cl += ' pris'; if (arr && !dep && s > arr && plageLibre(arr, s)) cl += ' dep'; }
       else prix = '<small>' + nb(SITE.nuits[s]) + '</small>';
       if (arr && !dep && s === ajJ(arr, 1) && min2(arr)) cl += ' min2';
-      const hor = h => '<span class="hor">' + esc(t('horsOpt', {h: heure(h).replace(/h00$/, 'h')})) + '</span>';
+      const hor = h => '<span class="hor">' + t('horsOpt', {h: heure(h).replace(/h00$/, 'h')}).split(' ').map(esc).join('<br>') + '</span>';
       if (arr && s === arr) { cl += ' bout'; prix += hor(SITE.checkin); }
       else if (dep && s === dep) { cl += ' fin'; prix = '<small>' + t('jourDep') + '</small>' + hor(SITE.checkout); } 
       else if (arr && dep && s > arr && s < dep) cl += ' sel';
