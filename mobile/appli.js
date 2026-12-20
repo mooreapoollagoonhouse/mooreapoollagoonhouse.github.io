@@ -515,7 +515,10 @@ function rOffre(K, arr, dep) {
   }
   if (!o.nuits) return [o, false, false];
   if (o.nuits === 1 && rMin2(K, arr)) return [o, false, false];
-  o.total = o.prix + K.menage;
+  // v2.69 : remise long séjour sur les nuits (hors ménage), arrondie à 100 F
+  const pal = (K.remLong || []).find(x => o.nuits >= x.n);
+  o.taux = pal ? pal.t : 0; o.remise = Math.round(o.prix * o.taux / 100) * 100;
+  o.total = o.prix - o.remise + K.menage;
   return [o, true, false];
 }
 const rMin2 = (K, arr) => K.delai1 > 0 && rEcart(K.auj, arr) > K.delai1 && !!(K.types || {})[arr];
@@ -569,6 +572,10 @@ function composerReponse(txt, sujet, prenom) {
     const [arr, dep] = dd, [o, ok, hors] = rOffre(K, arr, dep), demande = sej({ arr, dep, nuits: rEcart(arr, dep) });
     if (ok) {
       resume = '✅ Libre ' + demande + ' : ' + prix(o.total);
+      if (o.remise > 0) { const pc = Math.round(o.taux * 100);
+        b.push(tr(`Bonne nouvelle : la maison est disponible ${demande}. Le prix de ce séjour est de ${prix(o.total)}, ménage de fin de séjour compris (${rMillier(o.prix)} XPF pour les nuits, remise long séjour de −${pc} % soit −${rMillier(o.remise)} XPF, et ${rMillier(K.menage)} XPF de ménage).`,
+          `Good news: the house is available ${demande}. The price for this stay is ${prix(o.total)}, end-of-stay cleaning included (${rMillier(o.prix)} XPF for the nights, long-stay discount of −${pc}% i.e. −${rMillier(o.remise)} XPF, and ${rMillier(K.menage)} XPF for cleaning).`));
+      } else
       b.push(tr(`Bonne nouvelle : la maison est disponible ${demande}. Le prix de ce séjour est de ${prix(o.total)}, ménage de fin de séjour compris (${rMillier(o.prix)} XPF pour les nuits et ${rMillier(K.menage)} XPF de ménage).`,
         `Good news: the house is available ${demande}. The price for this stay is ${prix(o.total)}, end-of-stay cleaning included (${rMillier(o.prix)} XPF for the nights and ${rMillier(K.menage)} XPF for cleaning).`));
     } else if (hors) {
