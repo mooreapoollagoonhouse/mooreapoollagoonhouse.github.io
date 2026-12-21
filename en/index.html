@@ -91,7 +91,7 @@ a{color:var(--accent)}
 .cal-nav[hidden]{display:none}
 @media (max-width:640px){.cal-nav{width:38px;height:38px;font-size:1.4rem}}
 section.avis{padding-top:10px}
-.avis-res{margin:-6px 0 14px;color:var(--texte2);font-weight:600}.avis-res b{color:#f5a623;letter-spacing:.06em;font-size:1.1rem}
+.avis-tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;margin:-6px 0 14px}.avis-res{margin:0;color:var(--texte2);font-weight:600}.avis-res b{color:#f5a623;letter-spacing:.06em;font-size:1.1rem}
 .avis-grille{--peek:64px;--gap:22px;--n:3;display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--peek);scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:4px 0 14px;scrollbar-width:thin;scrollbar-color:var(--ligne) transparent}
 .avis-grille.seul{justify-content:center}
 .avis-grille>.avis-c{flex:0 0 calc((100% - 2 * var(--peek) - (var(--n) - 1) * var(--gap)) / var(--n));scroll-snap-align:start;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 4px rgba(58,49,40,.07);display:flex;flex-direction:column;gap:6px}
@@ -100,7 +100,7 @@ section.avis{padding-top:10px}
 .avis-c .et{color:#f5a623;letter-spacing:.08em;font-size:1.05rem}.avis-c .qui{font-weight:700}.avis-c .qd{color:var(--texte2);font-size:.85rem;font-weight:500}
 .avis-c .tx{margin:0;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.avis-c.ouvert .tx{display:block}
 .avis-c .suite{align-self:flex-start;background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;font:inherit;font-weight:700}
-.avis-liens{text-align:center;margin:6px 0 0}.avis-liens a{color:var(--accent);font-weight:700;margin:0 10px;display:inline-block;white-space:nowrap;text-decoration:none}.avis-liens a:hover{text-decoration:underline}
+.avis-liens{margin:0}.avis-liens a{color:var(--accent);font-weight:700;margin:0 18px 0 0;display:inline-block;white-space:nowrap;text-decoration:none}.avis-liens a:hover{text-decoration:underline}
 .mois{background:#fff;border-radius:16px;padding:12px 10px 10px;box-shadow:0 1px 4px rgba(58,49,40,.07)}
 .mois h3{margin:0 0 6px;text-align:center;font-family:var(--fk),sans-serif;font-weight:700;color:var(--accent);text-transform:capitalize;font-size:1.12rem}
 .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -215,9 +215,8 @@ footer a{color:#fff}
 
 <section class="avis" id="avis" hidden><div class="wrap">
   <h2 data-t="avisTitre"></h2>
-  <p class="avis-res" id="avisRes"></p>
+  <div class="avis-tete"><p class="avis-res" id="avisRes"></p><p class="avis-liens" id="avisL"></p></div>
   <div class="cal-zone"><button class="cal-nav g" id="avG" aria-label="&lsaquo;" hidden>&lsaquo;</button><div class="avis-grille" id="avisG"></div><button class="cal-nav d" id="avD" aria-label="&rsaquo;" hidden>&rsaquo;</button></div>
-  <p class="avis-liens" id="avisL"></p>
 </div></section>
 
 <section class="blanc"><div class="wrap">
@@ -255,7 +254,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=3.16"></script>
+<script src="visuel.js?v=3.18"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",avisTitre:"Avis de nos voyageurs",avisNb:"%n avis Google",avisTous:"Voir les avis sur Google",avisLaisser:"Laisser un avis",avisSuite:"Lire la suite",avisMoins:"Réduire",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
