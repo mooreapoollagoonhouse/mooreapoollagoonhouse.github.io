@@ -90,6 +90,17 @@ a{color:var(--accent)}
 .cal-nav.g{left:-8px}.cal-nav.d{right:-8px}
 .cal-nav[hidden]{display:none}
 @media (max-width:640px){.cal-nav{width:38px;height:38px;font-size:1.4rem}}
+section.avis{padding-top:10px}
+.avis-res{margin:-6px 0 14px;color:var(--texte2);font-weight:600}.avis-res b{color:#f5a623;letter-spacing:.06em;font-size:1.1rem}
+.avis-grille{--peek:64px;--gap:22px;--n:3;display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--peek);scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:4px 0 14px;scrollbar-width:thin;scrollbar-color:var(--ligne) transparent}
+.avis-grille.seul{justify-content:center}
+.avis-grille>.avis-c{flex:0 0 calc((100% - 2 * var(--peek) - (var(--n) - 1) * var(--gap)) / var(--n));scroll-snap-align:start;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 4px rgba(58,49,40,.07);display:flex;flex-direction:column;gap:6px}
+@media (max-width:1020px){.avis-grille{--n:2;--peek:48px;--gap:16px}}
+@media (max-width:640px){.avis-grille{--n:1;--peek:34px;--gap:12px}}
+.avis-c .et{color:#f5a623;letter-spacing:.08em;font-size:1.05rem}.avis-c .qui{font-weight:700}.avis-c .qd{color:var(--texte2);font-size:.85rem;font-weight:500}
+.avis-c .tx{margin:0;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.avis-c.ouvert .tx{display:block}
+.avis-c .suite{align-self:flex-start;background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.avis-liens{text-align:center;margin:6px 0 0}.avis-liens a{color:var(--accent);font-weight:700;margin:0 10px;display:inline-block;white-space:nowrap}
 .mois{background:#fff;border-radius:16px;padding:12px 10px 10px;box-shadow:0 1px 4px rgba(58,49,40,.07)}
 .mois h3{margin:0 0 6px;text-align:center;font-family:var(--fk),sans-serif;font-weight:700;color:var(--accent);text-transform:capitalize;font-size:1.12rem}
 .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -202,6 +213,13 @@ footer a{color:#fff}
   <button class="btn clair plus" id="plus"></button>
 </div></section>
 
+<section class="avis" id="avis" hidden><div class="wrap">
+  <h2 data-t="avisTitre"></h2>
+  <p class="avis-res" id="avisRes"></p>
+  <div class="cal-zone"><button class="cal-nav g" id="avG" aria-label="&lsaquo;" hidden>&lsaquo;</button><div class="avis-grille" id="avisG"></div><button class="cal-nav d" id="avD" aria-label="&rsaquo;" hidden>&rsaquo;</button></div>
+  <p class="avis-liens" id="avisL"></p>
+</div></section>
+
 <section class="blanc"><div class="wrap">
   <h2 data-t="laMaison">The house</h2>
   <div class="desc" id="desc"><p>Welcome to Moorea Pool &amp; Lagoon House, a peaceful villa a stone&#39;s throw from Les Tipaniers, right on the Moorea lagoon.</p><p>Everything here invites you to unwind: a private pool to cool off at any time of day, and direct access to the lagoon, with kayaks available to explore its turquoise waters. Close by are the blacktip shark sandbank, Coco Beach and Les Tipaniers beach. In the evening, gather round the gas BBQ.</p><p>The house sleeps up to 10 guests, perfect for family get-togethers or holidays with friends. And with fibre-optic internet you can stay connected if you need to, even though the lagoon mostly makes you want to switch off!</p></div>
@@ -237,10 +255,10 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=3.10"></script>
+<script src="visuel.js?v=3.11"></script>
 <script>
 const T = {
- fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
+ fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",avisTitre:"Avis de nos voyageurs",avisNb:"%n avis Google",avisTous:"Voir les avis sur Google",avisLaisser:"Laisser un avis",avisSuite:"Lire la suite",avisMoins:"Réduire",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
   aideCal:"Sélectionnez votre séjour directement dans le calendrier.",
   sousNom:"Maison avec piscine et accès au lagon à Moorea",
   contactTxt:"Une question ? Écrivez-nous ou appelez-nous : nous répondons rapidement.",
@@ -275,7 +293,7 @@ const T = {
   merci2:"Vous allez recevoir très rapidement un e-mail de confirmation avec les informations de paiement.",merci3:"Māuruuru et à très bientôt à Moorea !",fermer:"Fermer",
   sujet:"Demande de réservation",corps:"Bonjour,\n\nNous souhaiterions réserver du %a au %d (%n nuits) pour %v personnes.\nMontant indiqué sur le site : %t (ménage compris).\n\n%x\n",
   wa:"WhatsApp",mois:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],jours:["lu","ma","me","je","ve","sa","di"]},
- en:{libre:"Available: price / night",pris:"Booked",vac:"School holidays",we:"Weekend / public holiday",votreSejour:"Your stay",laMaison:"The house",photos:"Photos",contact:"Contact",altPhoto:"%m, holiday home with pool in Moorea: photo %n",maps:"Find us on Google Maps",avis:"⭐ Review us on Google",
+ en:{libre:"Available: price / night",pris:"Booked",vac:"School holidays",we:"Weekend / public holiday",avisTitre:"Guest reviews",avisNb:"%n Google review(s)",avisTous:"See reviews on Google",avisLaisser:"Write a review",avisSuite:"Read more",avisMoins:"Show less",votreSejour:"Your stay",laMaison:"The house",photos:"Photos",contact:"Contact",altPhoto:"%m, holiday home with pool in Moorea: photo %n",maps:"Find us on Google Maps",avis:"⭐ Review us on Google",
   aideCal:"Select your stay directly in the calendar.",
   sousNom:"House with private pool and lagoon access in Moorea",
   contactTxt:"Any question? Write or call us: we reply quickly.",
@@ -650,6 +668,29 @@ function merci(d, s) {
   $('#fOk').onclick = fermer;
   arr = dep = null; calendrier();
 }
+
+
+function avis() {
+  const A = SITE.avis || [], S = $('#avis'); if (!S) return;
+  if (!A.length) { S.hidden = true; return; }
+  S.hidden = false;
+  const et = n => '★★★★★'.slice(0, n) + '<span style="opacity:.25">' + '★★★★★'.slice(n) + '</span>';
+  const moy = A.reduce((m, x) => m + x.n, 0) / A.length;
+  $('#avisRes').innerHTML = '<b>★</b> ' + (L === 'fr' ? moy.toFixed(1).replace('.', ',') : moy.toFixed(1)) + ' · ' + esc(t('avisNb', {n: A.length}));
+  const mois = m => { if (!m) return ''; const [a, mo] = m.split('-'); return T[L].mois[+mo - 1] + ' ' + a; };
+  const G = $('#avisG');
+  G.innerHTML = A.map((x, i) => '<div class="avis-c"><div class="et" aria-label="' + x.n + '/5">' + et(x.n) + '</div><div><span class="qui">' + esc(x.a) + '</span>' + (x.m ? ' <span class="qd">· ' + esc(mois(x.m)) + '</span>' : '') + '</div><p class="tx">' + esc(x.t) + '</p><button class="suite" data-i="' + i + '" hidden>' + esc(t('avisSuite')) + '</button></div>').join('');
+  G.classList.toggle('seul', A.length < (innerWidth > 1020 ? 3 : innerWidth > 640 ? 2 : 1));
+  G.querySelectorAll('.avis-c').forEach(c => { const p = c.querySelector('.tx'), b = c.querySelector('.suite'); b.hidden = p.scrollHeight <= p.clientHeight + 2;
+    b.onclick = () => { const o = c.classList.toggle('ouvert'); b.textContent = t(o ? 'avisMoins' : 'avisSuite'); }; });
+  $('#avisL').innerHTML = SITE.maps ? '<a href="' + esc(SITE.maps) + '" target="_blank" rel="noopener">' + esc(t('avisTous')) + '</a><a href="' + esc(SITE.maps) + '" target="_blank" rel="noopener">⭐ ' + esc(t('avisLaisser')) + '</a>' : '';
+  navAvis();
+}
+function navAvis() { const c = $('#avisG'); if (!c) return; const max = c.scrollWidth - c.clientWidth; $('#avG').hidden = !(c.scrollLeft > 4); $('#avD').hidden = !(c.scrollLeft < max - 4); }
+function pasAvis(sens) { const c = $('#avisG'), m = c.querySelector('.avis-c'); if (!m) return; c.scrollBy({left: sens * (m.offsetWidth + parseFloat(getComputedStyle(c).columnGap || 22)), behavior: 'smooth'}); }
+$('#avG').onclick = () => pasAvis(-1); $('#avD').onclick = () => pasAvis(1);
+$('#avisG').addEventListener('scroll', navAvis, {passive: true}); window.addEventListener('resize', navAvis);
+avis();
 
 $('#calG').onclick = () => pasCal(-1); $('#calD').onclick = () => pasCal(1);
 $('#cal').addEventListener('scroll', navCal, {passive: true}); window.addEventListener('resize', navCal);
