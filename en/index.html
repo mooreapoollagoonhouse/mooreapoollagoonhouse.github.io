@@ -101,6 +101,7 @@ section.avis{padding-top:10px}
 .avis-c .tx{margin:0;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.avis-c.ouvert .tx{display:block}
 .avis-c .suite{align-self:flex-start;background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;font:inherit;font-weight:700}
 .avis-liens{margin:0}.avis-liens a{color:var(--accent);font-weight:700;margin:0 18px 0 0;display:inline-block;white-space:nowrap;text-decoration:none}.avis-liens a:hover{text-decoration:underline}
+.sans-soul{text-decoration:none}.sans-soul:hover{text-decoration:underline}
 .mois{background:#fff;border-radius:16px;padding:12px 10px 10px;box-shadow:0 1px 4px rgba(58,49,40,.07)}
 .mois h3{margin:0 0 6px;text-align:center;font-family:var(--fk),sans-serif;font-weight:700;color:var(--accent);text-transform:capitalize;font-size:1.12rem}
 .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -239,7 +240,7 @@ footer a{color:#fff}
 
 <footer><div class="wrap">
   <div><b id="nomPied">Moorea Pool &amp; Lagoon House</b> · <span id="lieuPied">Moorea, French Polynesia</span></div>
-  <div style="margin-top:6px"><a href="https://www.google.com/maps?cid=5972715036070803796" target="_blank" rel="noopener" data-t="avis">⭐ Votre avis sur Google</a></div>
+  <div style="margin-top:6px"><a class="sans-soul" href="https://www.google.com/maps?cid=5972715036070803796" target="_blank" rel="noopener" data-t="avis">⭐ Votre avis sur Google</a></div>
   <div style="margin-top:6px"><span data-t="maj"></span> <span id="maj"></span></div>
 </div></footer>
 
@@ -254,7 +255,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=3.18"></script>
+<script src="visuel.js?v=3.21"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",avisTitre:"Avis de nos voyageurs",avisNb:"%n avis Google",avisTous:"Voir les avis sur Google",avisLaisser:"Laisser un avis",avisSuite:"Lire la suite",avisMoins:"Réduire",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
