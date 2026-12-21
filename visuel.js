@@ -243,8 +243,30 @@ function calendriersVisuel(ctx, W, H, yT, yB, o, nbMois, avecPrix) {
         ctx.fillStyle = L ? '#fff' : (passe ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.3)');
         ctx.fillText(String(j), cx + cw / 2, cy + ch / 2 + 6);
       }
+      // v3.24 : nuit déjà prise (à venir) : croix au pinceau (v3.25 : sans cercle, estompée)
+      if (!L && !passe && PX[s] && (PX[s].reservee || PX[s].bloque)) croixMain(ctx, cx + cw / 2, cy + ch / 2, Math.min(cw, ch) / 2 - 3);
     }
   }
+}
+// croixMain : la croix au pinceau fournie par le gérant (v3.25), estompée
+// (semi-transparente), centrée sur la case. Image chargée une fois au
+// démarrage ; tant qu'elle n'est pas prête, deux traits simples la remplacent.
+const CROIX_IMG = new Image();
+CROIX_IMG.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAA5CAYAAABnLziGAAAKWklEQVR4nN3ad4xlVR0H8M+bma0jVTeKWFEjWBDFil0jGruJRlCwJnZdC6KosXdFBEHsxkqwFzC22ACxomKlWFEQ0WVhWWZnd957/vE9Z+/dN+/NToM1/pKbmXfvPef+6vf3O79zOvvtt5//c1qB7sSu5uJaoG0wtqu5uLaoCroSnfK7M/DO/6LVxzV8jrd+j5d7HeF7uyxVsLfjBuiXq6MRvH8tML5QavPUFUOtlXhcWe5P4HqKMaugd8aJ2LO8cAs8Hc8qLw9aeVdTT4SdwI2xCtPYC/fEHlgj8dmjsdincRd8ELvjBNwax+ATuJG4xf9KTK/BOjwHV+BqPECMdUW5LsfGOqAy/nNswUF4klj27vgxDsSXcDfR2K6y7rgIuKbw9Bb8BofgFKzH8fidJla3U7XouWLF6+Al2LtMdldcKa58Cp4ocbArhO2Jez4ED8dHcSQ+VJ6/EeeLO/cGB1dE3SLa+aG4wKQE+e4S3JtFk68WF18vCqgCb1temWbRWom75+JWOFMEXYeL8P1yf2PhdfcybrMYstuOud/jTgMf6EmgrxFLjotGP4b7YGaZBRpGY7g53ly+9we8WLzuavwd+4mw/8YReLJkkXVlfKcK2sGU+P2g2Wu6qbQK95C4fYp4xUrXDI1J+HwOG8p3XihYMYFLRbhTyrvHC7YciPfilooxqqA9ccWv4KdivVHUL8/7eFe5DipzLRcqjxVBHoN34yzsj6dJSCn8/h5vwg1xMg4W624SRD6j8jzI2KV4OT5eJtoZbcXD8A4RdtD6S6HDcBy+LSF1kITOhGDKX3C0ANIJIuAUzsbrBZho5dE29fFXyauf11RIlQb/X43dCiNvEKhfYfFlY0eA8HniomfjwQI0k2XereJ1L8ZRUtisKs//iC8WvmpG6RhgqAp1Fc4pAl8pCDusFKy/x8Sd7o+b4LX4clHApgUKuqaMP1yywMGS06c19eyf8GG8rjzvC9p+oAi6h8TzTEumflvQWuduK9e/8f6ijKcJxM9FXdwU7xQ0/O4ihHwRHimxdWdBzi3l+YyklU+KNe9QFPA3AaF15b3vDAgJOnMsvCfEWtcTFzlSXGJWMi4T1vsV2J6OH0ncVCUOo46kipfhcbhQXHXv8ryCzzn4Ne6HfSVHfk1w5aaS8s5oCdj+5iwwatNM+cjleI2g2OYR77ZXPBMSpycVhtfM8Y0x8ZQXiSLPF3Tdq8VoHz/AL/F4XL+897nC4+PwZyl2aJS+g2J3lg66EvxT+AaONdyig2NWiNudXhgZBU6TkrsPF2sdIGVo2yLnivvWef4ltfkh4m3H4G1F6LFR/M3lusNoDM+U3DVhtju2NdkTa10tiPzBwnDNw5OCrC/A96S0XKtZOm4VYLxSlDYuMfkXcdVteGD5Xb85KrXN6brDqCdF9NGyFNrZonyrxPWrJLet03QCniKW/AVuV96r36i18yT2KWM2i2ddX9LOYwSIdsZDn8VVMjOSPn5q57XudGF8tcTgOwRk1gv4nCdC7jlknDJurVRAHVxXXPyY8nfGjoL2h1xYuOu2abWUZ4+VhF1jo9t6p42ANU1sKO9fLELfuNyv4/tljtrK2aCx9vel7XOu4ZYc6bpLaXxtwStF448w2jsqQ7V+3lcsMSOxN4zGRfCeZpVylgDXhZoiZdS3ZtFSO3wbpFzbhkdpFuWDH+yUZ20GbyIuOmiFjihxVXl3RvLl2ySNsHPkn0VLFbQvyPgesc7BhcH28zb1NGA03brXpq5YcKK8d0KZf+OQ+eZNy7Gs6kld+gxNFbQUGpd6dUYKiZO1mlyLnX+51o89/FMg/0wDzWMjkHAO6uILsj7+V/k937FDaTkF7eJXUlD8eMTc82X2NFkcbG29v+C4bNNyCVqt15dVz3opthdDfSnOL9KkpCXTcgpahZ3AvaWqadOwZN6+ZgTFL5Fi4g52LO1m9WoXQsslaL8wshYPxVvNvWoZRuNSpF8qLnscbmPH0nDRtJzNrL70dd5qcW3QlSLMHSUv7y7dvXtahj7UcghaNX5zvE8K98Xk53als7/k2TWiuAPK/53yt6L6vBWwHIJ2xJKnatoZi0kDNYXU8QfgP+X/j0gvebW49YLdeKmCrigMnS77M4MAtBiqwDMlu3hTgr4nyTp0cLUyL1qsoLV2fZAs2Wp7cVYLo0WrxeWmcJnEZFdcdHCnvacBpwPLOxulWbe/RSDwUiy6ShbTqzRAMpegm8Qyx0ir8rwydpW4Y9203aYp6mtHou7qTUpz/RYLZXYhgrabX3eUDeJbiWUHF8Btqgq4UBbfn5J9myNE2ApmVdC+bCT9U9OO2Vq+eb70bl8hnYf2WYY5ab6CthP2vrIuPKQ1R6/1XpvGxT2/J+3P75T7U7gAL5VatubcTWLJfaRmvkiEXCFNs0eX+W4pPag9h3xzKM1H0Pahjb1kj3RwOTaKetLbfYZ0/mt+rV5wltTGlxRBiLteVxR5qiiidiKvkv3bc2SF87x5yjCvl2qJNi7u9rDWuLlWJF1x0/UCJu26tV/mmBErnygAtbdURtOSl4/AV8XSE+Lm47LI/4Kg8mESu3XRP3jNW9DK2O3xfLFku+86KOREYezL4pqX2bFb39UUB5WRk2X78Qpx2w1l3DrpRBwlMTtVlLNa1qq/lpbpzTR9pqEbY/MVdFKO4ozq8bRpkyDr0UWwabMrpbaSKgh9vIz5m7Q2PyMFw/1xqFRdV5TxtS98mHjDc0QhI2kuQWtu2xPfFCCYHmCyfU1LLB0rW3cbxV1nyv25qFuEO13aJrfVdPrHi0D7SCO8tllWCOq/TLY436I5AVfRe7vHzceiz5ZYmAvdekWYN0i5Vvu5o6g/8LfSlsL0s4pg/xHEnpaTKH05HnSWrHsrQh8q6e6xmiNzO9Bcfd2OVCHf0uQ6hitnk4DO18U6Sz2lMi4xeHj5/hMKD11R/BY8VbztruINRwp6Xy5IPecmU7souI9sq++mOZ8w7P0NktPO1rhqfbZY6sk24MXiTR+Vymi1VFWXlXszku7+Ib3liyUn17DbDkzDtvY7ktNeIZr6jdFuuElOf5ykAYo6x1KoL257lGwXXiDecpHE7gtlS+T14tbH4l5yxOBiQ3L8qBh9tFRAX5EzgW2fr8F+laSEE0WzWyxwjbgTGpOS7wNSqJyrSWsHaY7InSM7au+UAmJS0tAONCxG69me+4rfT0oVsn2M5LQP47OSDiYM7yostcdLlLxSXPMG0nHYTSz+NSkoqoIfKlYf3AAbum3YEe1dKih63sDzrtShp5VJuWYPL68QbzlTPOw4McY6OXKzVUJskyD2rwwBw2HgUnPiL+XgxMFloq6g2qnirhdo3HQ5OvSjqPZ2L5HjcD+Ts1Br8RPNWYsqyypN3azyNaxi6cjq4D3SPdhcJhwXC/9W3GIYQF0TwrZzbv3mb2XL8kpNEUNzAnSNgfMWg4J2pDfzPomLM6QO/WGZYK515zVFg62T6kWnifIHa+4pzQbWdhoWW3vIiY9vSHxuHPLBXUm1Pm5TG+m7hnjbfwEQEvFfR5KrOQAAAABJRU5ErkJggg==';
+function croixMain(ctx, x, y, r) {
+  ctx.save();
+  ctx.globalAlpha = .55;
+  const t = r * 1.7;
+  if (CROIX_IMG.complete && CROIX_IMG.naturalWidth) {
+    const k = t / Math.max(CROIX_IMG.naturalWidth, CROIX_IMG.naturalHeight);
+    const w = CROIX_IMG.naturalWidth * k, h = CROIX_IMG.naturalHeight * k;
+    ctx.drawImage(CROIX_IMG, x - w / 2, y - h / 2, w, h);
+  } else {
+    const c = t / 2;
+    ctx.strokeStyle = '#222'; ctx.lineWidth = Math.max(2, r * .16); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - c, y - c); ctx.lineTo(x + c, y + c); ctx.moveTo(x + c, y - c); ctx.lineTo(x - c, y + c); ctx.stroke();
+  }
+  ctx.restore();
 }
 // tache façon graffiti (bombe de peinture) derrière l'encart kayak : contour
 // irrégulier et bords adoucis, orange des pastilles en transparence, quelques
