@@ -136,6 +136,7 @@ section.avis{padding-top:10px}
 .btn.clair{background:#fff;color:var(--accent);border:1px solid var(--ligne)}
 .btn.vert{background:#25a35a}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.discret{background:transparent;color:var(--texte2);border:1px solid var(--ligne);font-weight:600;padding:9px 22px;font-size:.92rem}.btn.discret:hover{color:var(--accent);border-color:var(--accent)}
 .barre{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--ligne);box-shadow:0 -4px 18px rgba(58,49,40,.1)}
 .barre .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:10px 18px;min-height:66px}
 .barre .resume{font-size:.95rem;line-height:1.3}
@@ -255,7 +256,7 @@ const SITE = {"nom":"Moorea Pool \u0026 Lagoon House","lieu":"Moorea, Polynésie
 const CH = SITE.charte || {};
 window.CHARTE = CH;
 </script>
-<script src="visuel.js?v=3.28"></script>
+<script src="visuel.js?v=3.30"></script>
 <script>
 const T = {
  fr:{libre:"Libre : prix / nuit",pris:"Déjà réservé",vac:"Vacances scolaires",we:"Week-end / férié",avisTitre:"Avis de nos voyageurs",avisNb:"%n avis Google",avisTous:"Voir les avis sur Google",avisLaisser:"Laisser un avis",avisSuite:"Lire la suite",avisMoins:"Réduire",votreSejour:"Votre séjour",laMaison:"La maison",photos:"Photos",contact:"Contact",altPhoto:"%m, maison avec piscine à Moorea : photo %n",maps:"Nous trouver sur Google Maps",avis:"⭐ Votre avis sur Google",
@@ -268,8 +269,8 @@ const T = {
   reserver:"Réserver maintenant",choisir:"Choisissez vos dates dans le calendrier.",choisirDep:"Arrivée le %a : choisissez la date de départ.",
   resume:"%a → %d · %n nuits · <b>%t</b> ménage compris",
   fTitre:"Réserver maintenant",totalNuits:"%n nuits",fraisMenage:"Ménage",total:"Total",env:"soit %e €",
-  prenom:"Prénom",nom:"Nom",email:"E-mail",tel:"Téléphone (WhatsApp)",adultes:"Adultes",enfants:"Enfants",message:"Message (facultatif)",
-  envoyer:"Envoyer ma demande",envoi:"Envoi en cours…",obligatoire:"Merci de remplir le prénom, le nom, l'e-mail et le téléphone.",emailKO:"L'adresse e-mail semble incorrecte.",
+  prenom:"Prénom",nom:"Nom",email:"E-mail",tel:"Téléphone (WhatsApp)",adultes:"Adultes",enfants:"Enfants",message:"Message (facultatif, sauf pour une demande d'information)",
+  envoyer:"Envoyer ma demande de réservation",infoBtn:"Envoyer une demande d'information",infoObl:"Pour une demande d'information, merci d'écrire votre question dans la zone Message.",infoOblC:"Merci de remplir le prénom, le nom et l'e-mail.",merciInfoT:"Merci %p !",merciInfo1:"Nous avons bien reçu votre question sur un séjour du <b>%a</b> au <b>%d</b>. Nous vous répondons très vite par e-mail.",envoi:"Envoi en cours…",obligatoire:"Merci de remplir le prénom, le nom, l'e-mail et le téléphone.",emailKO:"L'adresse e-mail semble incorrecte.",
   capacite:"La maison accueille %n voyageurs au plus.",
   capTrop:"😊 Désolés, la maison peut accueillir <b>%m personnes au maximum</b> (%n couchages + 1 couchage d'appoint).<br>Vous êtes plus nombreux ? Écrivez-nous par e-mail ou WhatsApp, on en parle volontiers !",
   capAppoint:"🛏️ Vous serez %m : avec plaisir ! Le %m<sup>e</sup> couchage sera un <b>couchage d'appoint</b> (petit lit sans moustiquaire).",
@@ -303,8 +304,8 @@ const T = {
   reserver:"Book now",choisir:"Pick your dates on the calendar.",choisirDep:"Arrival on %a: now pick your departure date.",
   resume:"%a → %d · %n nights · <b>%t</b> cleaning included",
   fTitre:"Book now",totalNuits:"%n nights",fraisMenage:"Cleaning",total:"Total",env:"i.e. €%e",
-  prenom:"First name",nom:"Last name",email:"E-mail",tel:"Phone (WhatsApp)",adultes:"Adults",enfants:"Children",message:"Message (optional)",
-  envoyer:"Send my request",envoi:"Sending…",obligatoire:"Please fill in your first name, last name, e-mail and phone.",emailKO:"The e-mail address looks incorrect.",
+  prenom:"First name",nom:"Last name",email:"E-mail",tel:"Phone (WhatsApp)",adultes:"Adults",enfants:"Children",message:"Message (optional, except for an information request)",
+  envoyer:"Send my booking request",infoBtn:"Send an information request",infoObl:"For an information request, please write your question in the Message box.",infoOblC:"Please fill in your first name, last name and e-mail.",merciInfoT:"Thank you, %p!",merciInfo1:"We have received your question about a stay from <b>%a</b> to <b>%d</b>. We will reply very soon by e-mail.",envoi:"Sending…",obligatoire:"Please fill in your first name, last name, e-mail and phone.",emailKO:"The e-mail address looks incorrect.",
   capacite:"The house sleeps %n guests at most.",
   capTrop:"😊 Sorry, the house can welcome <b>%m guests at most</b> (%n beds + 1 extra bed).<br>More people in your group? Write to us by e-mail or WhatsApp, we'll be happy to talk about it!",
   capAppoint:"🛏️ %m guests: you're welcome! The %m<sup>th</sup> guest will sleep in an <b>extra bed</b> (small bed without mosquito net).",
@@ -594,7 +595,7 @@ function ouvrirResa() {
     '<label class="large bebe"><input type="checkbox" id="fBebe"><span>' + t('bebe') + '</span></label>' +
     '<label class="large">' + t('message') + '<textarea id="fMsg" maxlength="1500"></textarea></label>' +
     '<label class="piege" aria-hidden="true">Site<input id="fSite" tabindex="-1" autocomplete="off"></label>' +
-    '<div class="large"><button class="btn med" id="fEnv" style="width:100%">' + t('envoyer') + '</button><div class="note" style="text-align:center;margin:8px 0 0">' + notePaiement() + '</div><div id="fErr"></div></div></form>';
+    '<div class="large"><button class="btn med" id="fEnv" style="width:100%">' + t('envoyer') + '</button><button type="button" class="btn discret" id="fInfo" style="width:100%;margin-top:8px">' + t('infoBtn') + '</button><div class="note" style="text-align:center;margin:8px 0 0">' + notePaiement() + '</div><div id="fErr"></div></div></form>';
   const majTotal = () => {
     const x = sejour(), e = SITE.taux > 0 ? x.total / SITE.taux : 0, D = optDispo(), deux = optSel.ant && optSel.tard && D.ant && D.tard;
     $('#lOpt').style.display = (optSel.ant && D.ant) || (optSel.tard && D.tard) ? '' : 'none';
@@ -620,26 +621,34 @@ function ouvrirResa() {
   });
   fond.classList.add('ouvert');
   setTimeout(() => $('#fP').focus(), 50);
-  $('#fRes').onsubmit = async e => {
-    e.preventDefault();
+  $('#fInfo').onclick = () => envoyerDemande(true);
+  $('#fRes').onsubmit = e => { e.preventDefault(); envoyerDemande(false); };
+  
+  
+  
+  const envoyerDemande = async info => {
     const v = id => $(id).value.trim(), err = m => { $('#fErr').innerHTML = '<p class="err">' + m + '</p>'; };
-    if (!v('#fP') || !v('#fN') || !v('#fM') || !v('#fT')) return err(t('obligatoire'));
+    if (info) {
+      if (!v('#fP') || !v('#fN') || !v('#fM')) return err(t('infoOblC'));
+      if (!v('#fMsg')) { err(t('infoObl')); const z = $('#fMsg'); z.focus(); z.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+    } else if (!v('#fP') || !v('#fN') || !v('#fM') || !v('#fT')) return err(t('obligatoire'));
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('#fM'))) return err(t('emailKO'));
     const ad = +v('#fA'), en = +v('#fE');
-    if (ad + en > SITE.capacite + 1) { majCap(); $('#fErr').innerHTML = ''; const bc = $('#fCap'); bc.scrollIntoView({block: 'center', behavior: 'smooth'}); bc.classList.remove('secoue'); void bc.offsetWidth; bc.classList.add('secoue'); return; }
-    if (!plageLibre(arr, dep)) return err(t('plusDispo'));
-    const s = sejour(), ot = optTexte(true);
+    if (!info && ad + en > SITE.capacite + 1) { majCap(); $('#fErr').innerHTML = ''; const bc = $('#fCap'); bc.scrollIntoView({block: 'center', behavior: 'smooth'}); bc.classList.remove('secoue'); void bc.offsetWidth; bc.classList.add('secoue'); return; }
+    if (!info && !plageLibre(arr, dep)) return err(t('plusDispo'));
+    const s = sejour(), ot = info ? '' : optTexte(true);
     const bebe = $('#fBebe').checked;
-    const msg = (ot ? '[Options] ' + ot + ' = ' + xpf(s.opt) + '\n' : '') + (s.remise ? '[Remise] Long séjour −' + pctTxt(s.taux) + ' % = −' + xpf(s.remise) + '\n' : '') + (bebe ? '[Bébé] Lit bébé et chaise haute demandés\n' : '') + (ad + en === SITE.capacite + 1 ? t('capMsg', {m: ad + en}) + '\n' : '') + v('#fMsg');
+    const msg = info ? '[Information] Demande d\'information (pas de réservation)\n' + v('#fMsg') : (ot ? '[Options] ' + ot + ' = ' + xpf(s.opt) + '\n' : '') + (s.remise ? '[Remise] Long séjour −' + pctTxt(s.taux) + ' % = −' + xpf(s.remise) + '\n' : '') + (bebe ? '[Bébé] Lit bébé et chaise haute demandés\n' : '') + (ad + en === SITE.capacite + 1 ? t('capMsg', {m: ad + en}) + '\n' : '') + v('#fMsg');
     const demande = {id: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), arrivee: arr, depart: dep,
-      prenom: v('#fP'), nom: v('#fN'), email: v('#fM'), tel: v('#fT'), adultes: ad, enfants: en, total: s.total, lang: L, message: msg, optAnt: !!(optSel.ant && optDispo().ant), optTard: !!(optSel.tard && optDispo().tard), optPrix: s.opt, bebe, piege: v('#fSite')};
-    const b = $('#fEnv'); b.disabled = true; b.textContent = t('envoi');
+      prenom: v('#fP'), nom: v('#fN'), email: v('#fM'), tel: v('#fT'), adultes: ad, enfants: en, total: s.total, lang: L, message: msg, optAnt: !info && !!(optSel.ant && optDispo().ant), optTard: !info && !!(optSel.tard && optDispo().tard), optPrix: info ? 0 : s.opt, bebe: !info && bebe, piege: v('#fSite')};
+    if (info) demande.type = 'info';
+    const b = $(info ? '#fInfo' : '#fEnv'), b2 = $(info ? '#fEnv' : '#fInfo'); b.disabled = b2.disabled = true; b.textContent = t('envoi');
     let ok = false;
     if (SITE.script) {
       try { const r = await fetch(SITE.script, {method: 'POST', body: JSON.stringify(demande)}); const j = await r.json(); ok = !!j.ok; } catch (x) { ok = false; }
     }
-    if (!ok) { b.disabled = false; b.textContent = t('envoyer'); $('#fErr').innerHTML = '<p class="err">' + t('echec') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">' + liensSecours(s, ad + en, demande.message) + '</div>'; return; }
-    merci(demande, s);
+    if (!ok) { b.disabled = b2.disabled = false; b.textContent = t(info ? 'infoBtn' : 'envoyer'); $('#fErr').innerHTML = '<p class="err">' + t('echec') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">' + liensSecours(s, ad + en, demande.message) + '</div>'; return; }
+    if (info) merciInfo(demande); else merci(demande, s);
   };
 }
 
@@ -653,6 +662,11 @@ function notePaiement() {
   const pct = Math.round((SITE.acompte || 0) * 100);
   if (pct > 0 && SITE.annul > 0) return t('noteLong', {c: pct, l: dCourte(ajJ(arr, -SITE.annul))}) + pay;
   return t('noteForm');
+}
+function merciInfo(d) {
+  $('#fTitre').textContent = '🌺';
+  $('#fCorps').innerHTML = '<div class="merci"><h4>' + esc(t('merciInfoT', {p: d.prenom})) + '</h4><p>' + t('merciInfo1', {a: dLong(arr), d: dLong(dep)}) + '</p><p>' + t('merci3') + '</p><button class="btn" id="fOk">' + t('fermer') + '</button></div>';
+  $('#fOk').onclick = fermer;
 }
 function merci(d, s) {
   const pct = Math.round((SITE.acompte || 0) * 100), ac = Math.round(s.total * (SITE.acompte || 0)), eur = SITE.taux > 0 ? ac / SITE.taux : 0;
