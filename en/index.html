@@ -271,7 +271,7 @@ const T = {
   resume:"%a → %d · %n nuits · <b>%t</b> ménage compris",
   fTitre:"Réserver maintenant",totalNuits:"%n nuits",fraisMenage:"Ménage",total:"Total",env:"soit %e €",
   prenom:"Prénom",nom:"Nom",email:"E-mail",tel:"Téléphone (WhatsApp)",adultes:"Adultes",enfants:"Enfants",message:"Message (facultatif, sauf pour une demande d'information)",
-  envoyer:"Envoyer ma demande de réservation",infoBtn:"Envoyer une demande d'information",infoObl:"Pour une demande d'information, merci d'écrire votre question dans la zone Message.",infoOblC:"Merci de remplir le prénom, le nom et l'e-mail.",merciInfoT:"Merci %p !",merciInfo1:"Nous avons bien reçu votre question sur un séjour du <b>%a</b> au <b>%d</b>. Nous vous répondons très vite par e-mail.",envoi:"Envoi en cours…",obligatoire:"Merci de remplir le prénom, le nom, l'e-mail et le téléphone.",emailKO:"L'adresse e-mail semble incorrecte.",
+  envoyer:"Envoyer ma demande de réservation",annulBarre:"Annulation sans frais jusqu'à %j jours avant l'arrivée",infoBtn:"Envoyer une demande d'information",infoObl:"Pour une demande d'information, merci d'écrire votre question dans la zone Message.",infoOblC:"Merci de remplir le prénom, le nom et l'e-mail.",merciInfoT:"Merci %p !",merciInfo1:"Nous avons bien reçu votre question sur un séjour du <b>%a</b> au <b>%d</b>. Nous vous répondons très vite par e-mail.",envoi:"Envoi en cours…",obligatoire:"Merci de remplir le prénom, le nom, l'e-mail et le téléphone.",emailKO:"L'adresse e-mail semble incorrecte.",
   capacite:"La maison accueille %n voyageurs au plus.",
   capTrop:"😊 Désolés, la maison peut accueillir <b>%m personnes au maximum</b> (%n couchages + 1 couchage d'appoint).<br>Vous êtes plus nombreux ? Écrivez-nous par e-mail ou WhatsApp, on en parle volontiers !",
   capAppoint:"🛏️ Vous serez %m : avec plaisir ! Le %m<sup>e</sup> couchage sera un <b>couchage d'appoint</b> (petit lit sans moustiquaire).",
@@ -279,7 +279,7 @@ const T = {
   min2refus:"2 nuits minimum pour une arrivée ce jour-là (week-end, férié ou vacances scolaires).",min2info:"(2 nuits minimum à cette période)",plusDispo:"Désolé, ces dates viennent d'être réservées : choisissez-en d'autres dans le calendrier.",
   echec:"L'envoi n'a pas abouti. Vous pouvez nous envoyer la demande par e-mail ou WhatsApp :",parMail:"Par e-mail",parWa:"Par WhatsApp",
   noteForm:"Aucun paiement maintenant : nous vous confirmons tout par e-mail.",
-  noteLong:"Aucun paiement maintenant. Un <b>acompte de %c %</b> vous sera demandé dans l’e-mail de confirmation pour valider la réservation, <b>intégralement remboursé</b> en cas d'annulation avant le <b>%l</b>.",
+  noteLong:"Aucun paiement maintenant. Un <b>acompte de %c %</b> vous sera demandé dans l’e-mail de confirmation pour valider la réservation, <b>intégralement remboursé</b> en cas d'annulation jusqu'au <b>%l</b> inclus.",
   noteCourt:"Arrivée dans moins de %j jours : le <b>règlement du séjour</b> est à prévoir à la réservation.",
   payVir:"Virement bancaire · Banque de Tahiti",payCarte:"Carte bancaire · Deblock",payVirC:"Virement bancaire",payCarteC:"Carte bancaire",
   optTitre:"Options (selon disponibilité)",infoAnt:"Option check-in anticipé dès %h",infoTard:"Option check-out tardif jusqu'à %h",bebe:"<b>Lit bébé et chaise haute</b> : vous venez avec un tout-petit ? Cochez cette case, nous préparons tout pour l'accueillir 👶",optAnt:"<b>Check-in anticipé</b> : arrivée dès %h",optTard:"<b>Check-out tardif</b> : départ jusqu'à %h",
@@ -306,7 +306,7 @@ const T = {
   resume:"%a → %d · %n nights · <b>%t</b> cleaning included",
   fTitre:"Book now",totalNuits:"%n nights",fraisMenage:"Cleaning",total:"Total",env:"i.e. €%e",
   prenom:"First name",nom:"Last name",email:"E-mail",tel:"Phone (WhatsApp)",adultes:"Adults",enfants:"Children",message:"Message (optional, except for an information request)",
-  envoyer:"Send my booking request",infoBtn:"Send an information request",infoObl:"For an information request, please write your question in the Message box.",infoOblC:"Please fill in your first name, last name and e-mail.",merciInfoT:"Thank you, %p!",merciInfo1:"We have received your question about a stay from <b>%a</b> to <b>%d</b>. We will reply very soon by e-mail.",envoi:"Sending…",obligatoire:"Please fill in your first name, last name, e-mail and phone.",emailKO:"The e-mail address looks incorrect.",
+  envoyer:"Send my booking request",annulBarre:"Free cancellation up to %j days before arrival",infoBtn:"Send an information request",infoObl:"For an information request, please write your question in the Message box.",infoOblC:"Please fill in your first name, last name and e-mail.",merciInfoT:"Thank you, %p!",merciInfo1:"We have received your question about a stay from <b>%a</b> to <b>%d</b>. We will reply very soon by e-mail.",envoi:"Sending…",obligatoire:"Please fill in your first name, last name, e-mail and phone.",emailKO:"The e-mail address looks incorrect.",
   capacite:"The house sleeps %n guests at most.",
   capTrop:"😊 Sorry, the house can welcome <b>%m guests at most</b> (%n beds + 1 extra bed).<br>More people in your group? Write to us by e-mail or WhatsApp, we'll be happy to talk about it!",
   capAppoint:"🛏️ %m guests: you're welcome! The %m<sup>th</sup> guest will sleep in an <b>extra bed</b> (small bed without mosquito net).",
@@ -314,7 +314,7 @@ const T = {
   min2refus:"2-night minimum for an arrival on that day (weekend, public holiday or school holidays).",min2info:"(2-night minimum at this time)",plusDispo:"Sorry, these dates have just been booked: please pick other dates on the calendar.",
   echec:"Your request could not be sent. You can send it by e-mail or WhatsApp:",parMail:"By e-mail",parWa:"On WhatsApp",
   noteForm:"No payment now: we confirm everything by e-mail.",
-  noteLong:"No payment now. A <b>%c % deposit</b> will be requested in the confirmation e-mail to secure your booking, <b>fully refunded</b> if you cancel before <b>%l</b>.",
+  noteLong:"No payment now. A <b>%c % deposit</b> will be requested in the confirmation e-mail to secure your booking, <b>fully refunded</b> if you cancel on or before <b>%l</b>.",
   noteCourt:"Arrival in less than %j days: <b>full payment</b> of the stay is due when booking.",
   payVir:"Bank transfer · Banque de Tahiti",payCarte:"Card payment · Deblock",payVirC:"Bank transfer",payCarteC:"Card payment",
   optTitre:"Options (subject to availability)",infoAnt:"Early check-in option from %h",infoTard:"Late check-out option until %h",bebe:"<b>Baby cot and high chair</b>: travelling with a little one? Tick this box and we will have everything ready to welcome them 👶",optAnt:"<b>Early check-in</b>: arrive from %h",optTard:"<b>Late check-out</b>: leave until %h",
@@ -564,8 +564,8 @@ function pasCal(sens) {
 
 function resume() {
   const R = $('#resume');
-  const promo = remPromo() ? ' <span class="promo">' + esc(remPromo()) + '</span>' : '';
-  if (arr && dep) { const s = sejour(); R.innerHTML = t('resume', {a: dCourt(arr), d: dCourt(dep), n: s.n, t: xpf(s.total)}) + (s.remise ? esc(t('remInc', {p: pctTxt(s.taux)})) : ''); }
+  const promo = SITE.annul > 0 && !(arr && arriveeProche()) ? ' <span class="promo">✓ ' + esc(t('annulBarre', {j: SITE.annul})) + '</span>' : '';
+  if (arr && dep) { const s = sejour(); R.innerHTML = t('resume', {a: dCourt(arr), d: dCourt(dep), n: s.n, t: xpf(s.total)}) + (s.remise ? esc(t('remInc', {p: pctTxt(s.taux)})) : '') + promo; }
   else if (arr) R.innerHTML = (refusMin2 ? '<b style="color:var(--med)">' + esc(t('min2refus')) + '</b> ' : '') + esc(t('choisirDep', {a: dLong(arr)})) + (min2(arr) && !refusMin2 ? ' ' + esc(t('min2info')) : '') + promo;
   else R.innerHTML = esc(t('choisir')) + promo;
 }
