@@ -16,7 +16,7 @@ h2{font-size:15px;color:var(--bleu);margin:18px 2px 8px;text-transform:uppercase
 h2:first-child{margin-top:4px}
 .vieux{background:#FFF4D6;color:#7a5400;font-size:13px;padding:8px 14px;border-bottom:1px solid #f1d98a}
 nav#onglets{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--bord);display:flex;padding-bottom:var(--bas)}
-nav#onglets a{flex:1;text-align:center;text-decoration:none;color:var(--gris);font-size:11.5px;padding:7px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav#onglets a{flex:1;text-align:center;text-decoration:none;color:var(--gris);font-size:10.5px;min-width:0;padding:7px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav#onglets a span{font-size:21px;line-height:26px;filter:grayscale(1);opacity:.7}
 nav#onglets a.actif{color:var(--bleu);font-weight:700}
 nav#onglets a.actif span{filter:none;opacity:1}
@@ -102,3 +102,7 @@ textarea{min-height:80px;resize:vertical}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--bas));z-index:40;background:#111827;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .toast.err{background:#9C0006}
 .envoye{background:#D9EAD3;color:#1d5e2c;border-radius:12px;padding:14px;margin-bottom:12px}
+.stk{align-items:center}
+.stk input{width:84px;flex:none;text-align:right}
+.form .stk label{margin:0;font-size:14px;color:var(--texte)}
+.stk .prev{display:block;margin-top:2px}

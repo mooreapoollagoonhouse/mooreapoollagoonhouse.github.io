@@ -1,8 +1,9 @@
 // GestionMPLH mobile : consultation seule des réservations.
 // Les données arrivent chiffrées (donnees.json, AES-256-GCM) et sont
 // déchiffrées ici, dans le téléphone, avec le mot de passe choisi dans le
-// logiciel (Paramètres › Appli mobile). Rien n'est modifiable depuis l'appli ;
-// seul un « projet de réservation » peut être envoyé (par e-mail).
+// logiciel (Paramètres › Appli mobile). Les réservations ne sont pas modifiables
+// depuis l'appli ; seuls un « projet de réservation » et l'inventaire des stocks
+// peuvent être envoyés (par e-mail, relevé ensuite par le logiciel).
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -146,7 +147,7 @@ function rendre() {
   S.vue = h[0];
   entete();
   $$('#onglets a').forEach(a => a.classList.toggle('actif', a.dataset.v === S.vue || (S.vue === 'resa' && a.dataset.v === (S.depuis || 'resas'))));
-  const f = { accueil: vAccueil, resas: vResas, cal: vCal, resa: () => vResa(decodeURIComponent(h[1] || '')), projet: vProjet, repondre: vRepondre }[S.vue] || vAccueil;
+  const f = { accueil: vAccueil, resas: vResas, cal: vCal, resa: () => vResa(decodeURIComponent(h[1] || '')), projet: vProjet, repondre: vRepondre, stocks: vStocks }[S.vue] || vAccueil;
   $('#vue').innerHTML = f();
   (APRES[S.vue] || (() => { }))();
   if (S.vue !== S.vuePrec) scrollTo(0, 0);
@@ -380,6 +381,103 @@ APRES.projet = () => {
         if (err.message !== 'pas de script') toast('Envoi direct impossible (' + err.message + ') : e-mail préparé à la place.', true);
       } else toast('Envoi impossible : ' + err.message, true);
     } finally { b.disabled = false; b.textContent = 'Envoyer la demande'; }
+  };
+};
+
+// ---------- Inventaire Stocks (v3.56) ----------
+// Quantités comptées à une date, envoyées au logiciel par le script Google du site.
+// La prévision est recalculée ici tout de suite, même PC éteint (même calcul que
+// projeterStock dans stocks.go : les garder identiques).
+const CLE_INV = 'gmplh.inventaire'; // comptages envoyés, par consommable : { q, d, t }
+const inventaireEnvoye = () => { try { return JSON.parse(localStorage.getItem(CLE_INV)) || {}; } catch (e) { return {}; } };
+// comptage envoyé que le logiciel n'a pas encore relevé
+const stockEnAttente = a => { const x = inventaireEnvoye()[a.cle]; return x && (a.saisi || '') < x.t ? x : null; };
+const arr2 = x => Math.round(x * 100) / 100;
+const qte = x => String(arr2(x)).replace('.', ',');
+const lireQte = s => { s = String(s).replace(/\s/g, '').replace(',', '.'); return s === '' ? null : /^\d+(\.\d+)?$/.test(s) ? arr2(Number(s)) : NaN; };
+function projeterStock(a, quantite, date) {
+  const p = { quantite, date, estime: quantite, epuise: '', couvert: '', manque: 0 };
+  if (a.linge) return p;
+  const t = auj(); let reste = quantite, dernier = '';
+  for (const s of S.D.stocks.sejours) {
+    const x = s.q[a.cle] || 0;
+    if (s.a < date || x <= 0) continue;
+    reste = arr2(reste - x); dernier = s.a;
+    if (s.a <= t) p.estime = Math.max(0, reste);
+    if (reste < 0 && !p.epuise) p.epuise = s.a;
+  }
+  p.manque = Math.max(0, -reste);
+  if (!p.epuise) { if (quantite <= 0) p.epuise = date; else p.couvert = dernier; }
+  return p;
+}
+// état d'un consommable : saisie en cours, sinon inventaire envoyé mais pas encore
+// relevé, sinon ce que connaît le logiciel
+function stockActuel(a) {
+  const B = S.inv, v = lireQte(B.q[a.cle] ?? ''), env = stockEnAttente(a);
+  if (v !== null && !isNaN(v) && B.date) return { ...projeterStock(a, v, B.date), saisie: true };
+  if (env) return { ...projeterStock(a, env.q, env.d), attente: true };
+  return a.quantite === null || a.quantite === undefined ? null : projeterStock(a, a.quantite, a.date);
+}
+function ligneStock(a) {
+  const p = stockActuel(a);
+  if (!p) return '<span class="sej">jamais compté</span>';
+  const quoi = p.saisie ? 'Saisie en cours' : `${qte(p.quantite)} le ${dcourt(p.date)}${p.attente ? ' (envoyé)' : ''}${a.linge || p.estime === p.quantite ? '' : ` · reste environ ${qte(p.estime)}`}`;
+  const fin = a.linge ? 'linge réutilisé, non consommé' : p.epuise ? (p.epuise <= auj() ? `<span class="urgent">épuisé depuis le ${dfr(p.epuise)}</span>` : `<b>épuisé le ${dfr(p.epuise)}</b>`) + (p.manque > 0 ? ` · à racheter : ${qte(p.manque)}` : '') : p.couvert ? `suffisant jusqu'à la dernière arrivée connue (${dfr(p.couvert)})` : 'suffisant, aucune arrivée à venir';
+  return `<span class="sej">${quoi}</span><br>${fin}`;
+}
+function vStocks() {
+  const K = S.D.stocks;
+  if (!K) return `<h2>Inventaire Stocks</h2><div class="carte"><div class="vide">Disponible après la prochaine publication du logiciel (v3.56 ou plus).</div></div>`;
+  if (!S.inv || !Object.values(S.inv.q).some(Boolean)) S.inv = { date: auj(), q: {} };
+  const B = S.inv, attente = K.articles.map(stockEnAttente).filter(Boolean).map(x => x.t).sort().pop();
+  return `<h2>Inventaire Stocks</h2>
+  ${attente ? `<div class="envoye">✅ Inventaire envoyé le ${new Date(attente).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Le logiciel le prendra en compte à son prochain relevé, PC allumé.</div>` : ''}
+  <form id="fInv" class="form" autocomplete="off">
+   <label for="iDate">Date de l'inventaire</label><input type="date" id="iDate" max="${auj()}" value="${esc(B.date)}" required>
+   <p class="aide">Compte ce qui reste vraiment. Laisse vide ce que tu n'as pas compté.</p>
+   <div class="carte" style="margin-top:12px">${K.articles.map(a => `<div class="ligne stk"><label class="corps" for="i_${esc(a.cle)}"><b>${esc(a.nom)}</b> <span class="sej">(${esc(a.unite)})</span><span class="prev" data-prev="${esc(a.cle)}">${ligneStock(a)}</span></label><input id="i_${esc(a.cle)}" data-inv="${esc(a.cle)}" inputmode="decimal" placeholder="Qté" value="${esc(B.q[a.cle] ?? '')}"></div>`).join('')}</div>
+   <button class="btn prim plein" id="iEnv" style="margin-top:14px" ${S.D.demandeUrl ? '' : 'disabled'}>Enregistrer l'inventaire</button>
+   <p class="aide">${S.D.demandeUrl ? 'Compte avant l’arrivée des clients : les séjours qui arrivent le jour de l’inventaire ou après sont déduits du stock.' : 'Envoi impossible : le script Google du site n’est pas configuré (logiciel : Paramètres › Site web).'}</p>
+  </form>`;
+}
+const b64url = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+APRES.stocks = () => {
+  if (!$('#fInv')) return;
+  const B = S.inv, prevoir = () => S.D.stocks.articles.forEach(a => { $(`[data-prev="${a.cle}"]`).innerHTML = ligneStock(a); });
+  $('#iDate').onchange = e => { B.date = e.target.value; prevoir(); };
+  $$('[data-inv]').forEach(i => i.oninput = () => { B.q[i.dataset.inv] = i.value; prevoir(); });
+  $('#fInv').onsubmit = async e => {
+    e.preventDefault();
+    const q = {}, lignes = [];
+    for (const a of S.D.stocks.articles) {
+      const v = lireQte(B.q[a.cle] ?? '');
+      if (v === null) continue;
+      if (isNaN(v) || v > 100000) return toast('Quantité invalide : ' + a.nom, true);
+      q[a.cle] = v; lignes.push(a.nom + ' : ' + qte(v) + ' ' + a.unite);
+    }
+    if (!lignes.length) return toast('Saisis au moins une quantité.', true);
+    if (!B.date || B.date > auj()) return toast('Date d’inventaire invalide.', true);
+    const b = $('#iEnv'); b.disabled = true; b.textContent = 'Envoi…';
+    try {
+      // à la seconde, comme le logiciel (comparaison des instants de saisie)
+      const t = new Date().toISOString().slice(0, 19) + 'Z', enc = new TextEncoder();
+      const corps = b64url(enc.encode(JSON.stringify({ t, d: B.date, q })));
+      const cle = await crypto.subtle.importKey('raw', b64(S.D.stocks.cle), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', cle, enc.encode(corps))));
+      const r = await fetch(S.D.demandeUrl, { method: 'POST', body: JSON.stringify({
+        id: 'inv-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)),
+        source: 'mobile', lang: 'fr', total: 0, adultes: 1, nom: 'Inventaire stocks', arrivee: B.date, depart: ajJours(B.date, 1),
+        message: '[Inventaire] du ' + dfr(B.date) + '\n' + lignes.join('\n') + '\n#INV:' + corps + '.' + sig }) });
+      const j = await r.json().catch(() => ({ ok: r.ok }));
+      if (!j.ok) throw new Error(j.erreur || 'refusé');
+      const env = inventaireEnvoye();
+      for (const k in q) env[k] = { q: q[k], d: B.date, t };
+      try { localStorage.setItem(CLE_INV, JSON.stringify(env)); } catch (x) { }
+      S.inv = null; rendre(); scrollTo(0, 0); toast('Inventaire envoyé au logiciel.');
+    } catch (x) {
+      b.disabled = false; b.textContent = 'Enregistrer l\'inventaire';
+      toast(navigator.onLine ? 'Envoi impossible : ' + x.message : 'Pas de connexion : ta saisie est gardée, réessaie plus tard.', true);
+    }
   };
 };
 
